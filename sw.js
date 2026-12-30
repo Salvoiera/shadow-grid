@@ -1,5 +1,5 @@
 // Bei jeder neuen Version die Nummer erhöhen
-const CACHE = 'shadow-grid-v3';
+const CACHE = 'shadow-grid-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
