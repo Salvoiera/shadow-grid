@@ -37,7 +37,7 @@ button.cyan-btn { background: var(--cyan); color: #fff; border-color: var(--cyan
 button.amber-btn { background: var(--amber); color: #2b1d00; border-color: #c98f0b; }
 button.purple-btn { background: var(--purple); color: #fff; border-color: var(--purple); }
 button.ghost-btn { background: #fff; border-color: var(--border); color: var(--text); }
-button.primary:disabled, button.hunter-btn:disabled, button.cyan-btn:disabled, button.amber-btn:disabled, button.purple-btn:disabled { background: #e9eff1; color: #6a7a85; border-color: #d3dde1; }
+button.ghost-btn:disabled, button.primary:disabled, button.hunter-btn:disabled, button.cyan-btn:disabled, button.amber-btn:disabled, button.purple-btn:disabled { background: #e9eff1; color: #6a7a85; border-color: #d3dde1; }
 button.selected { border-color: var(--cyan); background: #dcebf7; box-shadow: 0 0 0 1px var(--cyan); }
 
 .screen { display: none; width: 100%; height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -111,6 +111,13 @@ details.box summary { font-size: 14.5px; font-weight: 750; cursor: pointer; min-
 details.box summary::-webkit-details-marker { display: none; }
 details.box summary::after { content: 'aufklappen'; font-size: 12.5px; font-weight: 600; color: var(--cyan); }
 details.box[open] summary::after { content: 'zuklappen'; }
+.next { background: var(--fugitive); border-color: var(--fugitive); color: #fff; }
+.next-head { font-size: 17px; font-weight: 800; line-height: 1.3; }
+.next-sub { font-size: 13.5px; line-height: 1.45; margin-top: 3px; }
+.track { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.track span { font-size: 12.5px; font-weight: 650; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,.65); }
+.track .on { background: #fff; color: #07543a; } .track .ok { background: #07543a; border-color: #07543a; }
+.end-btn { width: 100%; padding: 13px; flex-shrink: 0; position: sticky; bottom: 0; z-index: 5; box-shadow: 0 0 0 6px var(--bg); }
 .goal { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; padding: 6px 0; }
 .goal + .goal { border-top: 1px solid #dde6e9; }
 .goal .num { flex: 0 0 24px; height: 24px; border-radius: 7px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 13px; }
@@ -154,8 +161,9 @@ details.box[open] summary::after { content: 'zuklappen'; }
 
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 .node-group { cursor: pointer; }
+.noise { animation: pulse 1.3s 4; }
 .node-selectable .node-ring { animation: pulse 1.1s infinite; }
-@media (prefers-reduced-motion: reduce) { .node-selectable .node-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .node-selectable .node-ring, .noise { animation: none; } }
 
 @media (max-width: 900px) {
   .game-body { flex-direction: column; }
@@ -254,7 +262,7 @@ details.box[open] summary::after { content: 'zuklappen'; }
   </div>
 
   <div id="hqBanner" class="alert-banner">HQ gehackt: Redeverbot am Tisch, nur benachbarte Figuren dürfen flüstern. HQ Skills sind aus.</div>
-  <div id="scandalBanner" class="alert-banner scandal">Skandal: Zeugen melden sich nicht bei der Polizei. Nur der Charmeur bekommt noch Antworten.</div>
+  <div id="scandalBanner" class="alert-banner scandal">Skandal: Niemand meldet Krach. Nur der Charmeur bekommt noch Antworten.</div>
   <div id="blackoutBanner" class="alert-banner blackout">Stromausfall: Keine U-Bahn, keine Ortung im Süden der Stadt.</div>
   <div id="escapeBanner" class="alert-banner escape">Fluchtversuch! Die Jäger haben genau diese eine Runde, um ihn zu stoppen.</div>
 
@@ -324,13 +332,13 @@ details.box[open] summary::after { content: 'zuklappen'; }
 // DATA DEFINITIONS: 31-NODE CITY TOPOLOGY & ROLE BALANCING
 // ============================================================
 const DISTRICTS = {
-  altstadt: { name: 'Altstadt', zone: 'Nord', risk: 2, x: 35, y: 32, w: 295, h: 215, fill: '#f5e2b4', ink: '#5e3f00' },
-  zentrum:  { name: 'Zentrum', zone: 'Nord', risk: 4, x: 342, y: 32, w: 340, h: 215, fill: '#f9d8cb', ink: '#7a2414' },
-  hq:       { name: 'HQ Sektor', zone: 'Nord', risk: 4, x: 694, y: 32, w: 271, h: 215, fill: '#e0d6f2', ink: '#43217a' },
-  fluss:    { name: 'Fluss', zone: 'Fluss', risk: 2, x: 35, y: 260, w: 930, h: 66, fill: '#8fcbe6', ink: '#0b3f5c' },
-  industrie:{ name: 'Industriegebiet', zone: 'Süd', risk: 1, x: 35, y: 338, w: 435, h: 178, fill: '#dde2e4', ink: '#33424c' },
-  wohnen:   { name: 'Wohngebiet', zone: 'Süd', risk: 2, x: 482, y: 338, w: 483, h: 178, fill: '#cfe8c6', ink: '#1f5220' },
-  hafen:    { name: 'Hafen', zone: 'Süd', risk: 1, x: 130, y: 528, w: 740, h: 108, fill: '#b5dcef', ink: '#0b3f5c' }
+  altstadt: { name: 'Altstadt', zone: 'Nord', x: 35, y: 32, w: 295, h: 215, fill: '#f5e2b4', ink: '#5e3f00' },
+  zentrum:  { name: 'Zentrum', zone: 'Nord', x: 342, y: 32, w: 340, h: 215, fill: '#f9d8cb', ink: '#7a2414' },
+  hq:       { name: 'HQ Sektor', zone: 'Nord', x: 694, y: 32, w: 271, h: 215, fill: '#e0d6f2', ink: '#43217a' },
+  fluss:    { name: 'Fluss', zone: 'Fluss', x: 35, y: 260, w: 930, h: 66, fill: '#8fcbe6', ink: '#0b3f5c' },
+  industrie:{ name: 'Industriegebiet', zone: 'Süd', x: 35, y: 338, w: 435, h: 178, fill: '#dde2e4', ink: '#33424c' },
+  wohnen:   { name: 'Wohngebiet', zone: 'Süd', x: 482, y: 338, w: 483, h: 178, fill: '#cfe8c6', ink: '#1f5220' },
+  hafen:    { name: 'Hafen', zone: 'Süd', x: 130, y: 528, w: 740, h: 108, fill: '#b5dcef', ink: '#0b3f5c' }
 };
 
 // Aus diesem Vorrat lost das Spiel die Hauptmissionen aus
@@ -435,25 +443,28 @@ const HUNTERS_DEF = {
                desc:'Prüft alle Marker auf seinem Feld und den Nachbarfeldern auf einmal. Liegt dort keiner, findet er die letzte Spur im Umkreis.', skillLabel:'Spuren sichern' }
 };
 
+// Nach dem Einsatz ist eine Aktion so viele Runden gesperrt (Cooldown)
+const COOLDOWN = { sprint: 1, metro: 1, arrest: 1, k9: 2, forensic: 2, charmer: 2, commander: 2, cyber: 3, profiler: 3, hide: 3, phone: 3 };
+
 const FUG_SKILLS_DEF = {
   ghost:     { id:'ghost', name:'Technik', icon:'💻',
-               desc:'2 falsche Menschenmengen: Jäger kommen im Eilmarsch nicht hindurch, der Hund riecht dort nichts. Dazu Handy vernichten: löscht Deine Datenspur und die Ortung.' },
+               desc:'2 falsche Menschenmengen: Jäger kommen im Eilmarsch nicht hindurch, der Hund riecht dort nichts. Dazu Handy vernichten: löscht Datenspur und Ortung, danach 3 Runden gesperrt.' },
   demo:      { id:'demo', name:'Sprengmeister', icon:'💥',
                desc:'3 Ladungen: Tunnel aufsprengen, Brücke zerstören oder Rauch gegen den Hund. Nach einer Sprengung ziehst Du sofort 1 Feld weiter. Sprengungen hört jeder.' },
   climber:   { id:'climber', name:'Fassadenkletterer', icon:'🧗',
-               desc:'Nutzt die gestrichelten Wege über die Dächer, auch an Barrikaden vorbei. Der Hund verliert die Spur, aber Zeugen können Dich sehen.' },
+               desc:'Nutzt die gestrichelten Wege über die Dächer, auch an Barrikaden vorbei. Das ist leise, und der Hund verliert die Spur.' },
   mafia:     { id:'mafia', name:'Mafia', icon:'🕶️',
-               desc:'In Altstadt, Wohngebiet und Hafen schweigen die Leute: Das Risiko durch Zeugen sinkt dort um 2. Dazu 2 mal Schmiergeld, um eine Barrikade zu öffnen.' },
+               desc:'In Altstadt, Wohngebiet und Hafen schweigen die Leute: Dort macht Eilen keinen Krach. Dazu 2 mal Schmiergeld, um eine Barrikade zu öffnen.' },
   chameleon: { id:'chameleon', name:'Chamäleon', icon:'🦎',
-               desc:'Solange Du nur schleichst, erkennt Dich kein Jäger, auch wenn er Dein Feld durchsucht. Ausnahme ist der Profiler.' }
+               desc:'Tarnen: Diese Runde erkennt Dich kein Jäger, auch wenn er Dein Feld durchsucht. Danach 3 Runden gesperrt. Geht nur, wenn Du leise warst. Der Profiler erkennt Dich trotzdem.' }
 };
 
 // Freiwillige Bonusziele: liegen in jeder Partie auf der Karte, jedes geht einmal
 const SPECIALS_DEF = {
   hq_hack:  { id:'hq_hack', name:'HQ hacken', node:'H3', icon:'💻',
-              desc:'3 Runden lang fallen alle HQ Skills aus, am Tisch gilt Redeverbot und Zeugen erreichen niemanden. Die Jäger können das HQ für 2 AP neu starten.' },
+              desc:'3 Runden lang fallen alle HQ Skills aus, am Tisch gilt Redeverbot und niemand meldet Krach. Die Jäger können das HQ für 2 AP neu starten.' },
   scandal:  { id:'scandal', name:'Skandal auslösen', node:'Z2', icon:'📰',
-              desc:'3 Runden lang melden Zeugen nichts mehr an die Polizei. Außerdem verschwindet sofort eine Barrikade.' },
+              desc:'3 Runden lang meldet niemand Krach. Außerdem verschwindet sofort eine Barrikade.' },
   blackout: { id:'blackout', name:'Strom abschalten', node:'I1', icon:'⚡',
               desc:'3 Runden lang fährt keine U-Bahn. Honeypots und Ortung funktionieren im Süden der Stadt nicht.' }
 };
@@ -627,7 +638,7 @@ function startGame() {
     ap: 2,
     freeRefreshUsed: false,
     barricadesLeft: hid === 'commander' ? 3 : 0,
-    cards: { sprint: true, metro: true, skill: true, arrest: true }
+    freeFrom: { sprint: 1, metro: 1, skill: 1, arrest: 1 } // ab dieser Runde wieder nutzbar
   }));
 
   G = {
@@ -638,6 +649,7 @@ function startGame() {
     winner: null,
     winReason: '',
     alarm: 0,
+    noise: null,              // { district, round } für die Karte
     noiseAlarmThisRound: false,
     idleRounds: 0,
     didProgressThisRound: false,
@@ -676,7 +688,8 @@ function startGame() {
       movedThisTurn: false,
       tacticUsedThisTurn: false,
       wasLoudThisTurn: false,
-      stealthActive: fSkills.includes('chameleon'),
+      stealthActive: false,
+      freeFrom: { hide: 1, phone: 1 },
       history: [{ round: 1, node: startNode, mode: 'start' }],
       revealedSkills: []
     },
@@ -767,7 +780,7 @@ function addAlarm(amount, isNoise = false) {
       const cmd = G.hunters.find(h => h.id === 'commander');
       if (cmd) { cmd.barricadesLeft++; addLog('hun', 'Der Einsatzleiter bekommt eine Barrikade dazu.', 'all'); }
     } else if (newStage === 3) {
-      addLog('sys', 'Großfahndung: Jeder Jäger darf pro Runde eine Karte gratis erneuern.', 'all');
+      addLog('sys', 'Großfahndung: Jeder Jäger darf pro Runde eine Sperre um 1 Runde verkürzen.', 'all');
     } else if (newStage === 4) {
       addLog('sys', 'Höchste Stufe: Die Jäger haben jetzt 3 AP. Der Gejagte darf nicht mehr U-Bahn fahren.', 'all');
     }
@@ -863,7 +876,7 @@ function startFugMove(mode) {
     renderSidePanel();
     return;
   }
-  const labels = { walk1:'Schleichen, 1 Feld', walk2:'Eilen, bis 2 Felder', metro:'U-Bahn', rooftop:'Über die Dächer' };
+  const labels = { walk1:'Schleichen, 1 Feld', walk2:'Eilen, bis 2 Felder, macht Krach', metro:'U-Bahn', rooftop:'Über die Dächer' };
   G.targetMode = { type: 'fug_move', payload: { mode }, validNodes: valid, validEdges: [], prompt: `${labels[mode]}: Tippe Dein Ziel an` };
   renderAll();
 }
@@ -875,7 +888,6 @@ function executeFugMove(targetId, mode, isBonusStep = false) {
   G.fug.history.push({ round: G.round, node: targetId, mode });
 
   if (mode === 'walk1') {
-    if (G.fug.skills.includes('chameleon') && !G.fug.wasLoudThisTurn) G.fug.stealthActive = true;
     addLog('fug', `Geschlichen nach ${placeName(targetId)}.`, 'fug');
   } else if (mode === 'walk2') {
     G.fug.wasLoudThisTurn = true;
@@ -958,7 +970,7 @@ function fugTriggerSpecial() {
     G.scandal = 3;
     const bar = G.edges.find(e => e.blocked && !e.destroyed);
     if (bar) bar.blocked = false;
-    addLog('sys', `📰 Skandal! 3 Runden lang melden Zeugen nichts mehr.${bar ? ` Die Sperre ${bar.a} bis ${bar.b} wird geräumt.` : ''}`, 'all');
+    addLog('sys', `📰 Skandal! 3 Runden lang meldet niemand Krach.${bar ? ` Die Sperre ${bar.a} bis ${bar.b} wird geräumt.` : ''}`, 'all');
   } else {
     G.metroBlackout = 3;
     addLog('sys', '⚡ Stromausfall! 3 Runden lang keine U-Bahn und keine Ortung im Süden.', 'all');
@@ -987,7 +999,7 @@ function startPrepExitWithBluff() {
     payload: { realNode: G.fug.node },
     validNodes: validBluffs,
     validEdges: [],
-    prompt: `Dein echter Ausweg liegt auf ${G.fug.node}. Tippe jetzt den Punkt für den Köder an.`
+    prompt: `Dein Ausweg kommt auf ${G.fug.node}, wo Du gerade stehst. Tippe jetzt ein anderes Feld für den Köder an.`
   };
   renderAll();
 }
@@ -996,8 +1008,12 @@ function finishPrepExitWithBluff(bluffNode) {
   const realNode = G.targetMode.payload.realNode;
   G.targetMode = null;
   placeExitPair(realNode, bluffNode);
-  addLog('fug', `Echter Ausweg auf ${realNode}, Köder auf ${bluffNode}.`, 'fug');
+  addLog('fug', `🚪 Dein Ausweg liegt auf ${placeName(realNode)}. Der Köder liegt auf ${placeName(bluffNode)}.`, 'fug');
   renderAll();
+  showModal(`Dein Ausweg liegt auf ${realNode}`, `
+    <p style="margin-top:0;"><strong>🚪 ${placeName(realNode)} ist echt.</strong> Hierher kommst Du zurück, wenn Du ${G.need} Missionen geschafft hast. Dann tippst Du auf „Hier fliehen“.</p>
+    <p style="margin-bottom:0;"><strong>🃏 ${placeName(bluffNode)} ist nur der Köder.</strong> Die Jäger sehen an beiden Orten das gleiche Fragezeichen und wissen nicht, welcher echt ist.</p>`,
+    [{ label: 'Verstanden', cls: 'primary', fn: closeModal }]);
 }
 
 function placeExitPair(realNode, bluffNode) {
@@ -1030,8 +1046,18 @@ function startFugDemoBluff() {
   renderAll();
 }
 
+function fugHide() {
+  if (G.fug.tacticUsedThisTurn || !fugReady('hide') || G.fug.wasLoudThisTurn) return;
+  G.fug.stealthActive = true;
+  G.fug.tacticUsedThisTurn = true;
+  useFug('hide');
+  addLog('fug', '🦎 Du bist getarnt, bis Du wieder am Zug bist.', 'fug');
+  renderAll();
+}
+
 function fugBurnerReset() {
-  if (G.fug.tacticUsedThisTurn) return;
+  if (G.fug.tacticUsedThisTurn || !fugReady('phone')) return;
+  useFug('phone');
   G.fug.footprint = 0;
   G.fug.gpsTracked = false;
   G.fug.lastGpsNode = null;
@@ -1129,13 +1155,9 @@ function canFugMove() {
     (G.fug.skills.includes('climber') && getReachableNodes(G.fug.node, 'rooftop', true).length);
 }
 
-// Zeugen achten auf jeden, der rennt oder klettert
-function witnessRisk(node) {
-  const d = nodeMap[node].d;
-  let risk = DISTRICTS[d].risk + (getAlarmStage() >= 2 ? 1 : 0);
-  if (G.fug.skills.includes('mafia') && ['wohnen','altstadt','hafen'].includes(d)) risk = Math.max(0, risk - 2);
-  return risk;
-}
+// Eilen macht immer Krach. Nur die Mafia bleibt in ihren Vierteln leise.
+const QUIET_FOR_MAFIA = ['altstadt', 'wohnen', 'hafen'];
+const makesNoise = (node, mode) => mode === 'walk2' && !(G.fug.skills.includes('mafia') && QUIET_FOR_MAFIA.includes(nodeMap[node].d));
 
 // Rückfrage vor dem Beenden. Erst nach dem Ja passiert wirklich etwas.
 function askEndTurn(open, yesLabel, yesClass, go) {
@@ -1161,22 +1183,17 @@ function endFugitiveTurn() {
 
 function commitFugitiveTurn() {
   G.targetMode = null;
-  const lastMove = G.fug.history[G.fug.history.length - 1];
-  const ran = G.fug.history.find(x => x.round === G.round && (x.mode === 'rooftop' || x.mode === 'walk2'));
+  const last = G.fug.history[G.fug.history.length - 1];
+  const ran = G.fug.history.find(x => x.round === G.round && x.mode === 'walk2');
+  G.noise = null;
   if (ran) {
     const d = nodeMap[ran.node].d, name = DISTRICTS[d].name;
-    if (G.hqBlackout > 0 || G.scandal > 0) {
-      addLog('fug', 'Niemand meldet Dich, die Leitungen zur Polizei sind tot.', 'fug');
-    } else {
-      const risk = witnessRisk(ran.node), roll = Math.floor(Math.random() * 6) + 1;
-      if (roll <= risk) {
-        G.sightings.push({ node: null, district: d, round: G.round, text: 'Zeuge' });
-        G.publicHints.push({ district: lastMove.node === ran.node ? d : null, nodes: lastMove.node === ran.node ? null : NODES.filter(n => n.d === d).map(n => n.id), still: 0.4 });
-        addLog('sys', `👁️ Zeugen melden sich: ${ran.mode === 'rooftop' ? 'Jemand klettert über die Dächer' : 'Jemand rennt durch die Straßen'} (${name}).`, 'all');
-        addAlarm(1, true);
-      } else {
-        addLog('fug', `Kein Zeuge hat Dich in ${name} gemeldet (gewürfelt ${roll}, Risiko ${risk}).`, 'fug');
-      }
+    if (!makesNoise(ran.node, 'walk2')) addLog('fug', `🤫 ${name}: Hier schweigen die Leute. Niemand meldet Dich.`, 'fug');
+    else if (G.hqBlackout > 0 || G.scandal > 0) addLog('fug', '🤫 Du warst laut, aber gerade meldet niemand Krach.', 'fug');
+    else {
+      G.noise = { district: d, round: G.round };
+      G.publicHints.push(last.node === ran.node ? { district: d } : { nodes: NODES.filter(n => n.d === d).map(n => n.id), still: 0.4 });
+      addLog('sys', `🔊 Krach! Jemand rennt durch dieses Viertel: ${name}.`, 'all');
     }
   }
 
@@ -1217,7 +1234,7 @@ function selectHunter(idx) {
 function hunterStartMove(mode, cardKey = null) {
   const h = curHunter();
   if (G.phase !== 'hunters' || h.ap < 1) return;
-  if (cardKey && !h.cards[cardKey]) return;
+  if (cardKey && !isReady(h, cardKey)) return;
   if (mode === 'metro' && G.metroBlackout > 0) return;
 
   const valid = getReachableNodes(h.node, mode, false);
@@ -1241,7 +1258,7 @@ function executeHunterMove(targetId) {
   const h = G.hunters[hunterIdx];
   h.node = targetId;
   h.ap -= 1;
-  if (cardKey) h.cards[cardKey] = false;
+  if (cardKey) useCard(h, cardKey);
   G.targetMode = null;
   addLog('hun', `${h.def.icon} ${h.def.name} zieht nach ${placeName(targetId)}.`, 'all');
 
@@ -1253,21 +1270,18 @@ function executeHunterMove(targetId) {
   renderAll();
 }
 
-function hunterRefreshAll() {
-  const h = curHunter();
-  if (h.ap < 1) return;
-  h.ap -= 1;
-  h.cards = { sprint: true, metro: true, skill: true, arrest: true };
-  addLog('hun', `${h.def.icon} ${h.def.name} erneuert alle Karten.`, 'all');
-  renderAll();
-}
+// Sperren: Einsatz in Runde 4 mit Cooldown 2 heißt gesperrt in 5 und 6, frei ab 7
+const isReady = (h, key) => G.round >= h.freeFrom[key];
+function useCard(h, key) { h.freeFrom[key] = G.round + COOLDOWN[key === 'skill' ? h.id : key] + 1; }
+const fugReady = key => G.round >= G.fug.freeFrom[key];
+const useFug = key => { G.fug.freeFrom[key] = G.round + COOLDOWN[key] + 1; };
 
-function hunterFreeRefreshCard(cardKey) {
+function hunterShortenCooldown(key) {
   const h = curHunter();
-  if (getAlarmStage() < 3 || h.freeRefreshUsed || h.cards[cardKey]) return;
-  h.cards[cardKey] = true;
+  if (getAlarmStage() < 3 || h.freeRefreshUsed || isReady(h, key)) return;
+  h.freeFrom[key]--;
   h.freeRefreshUsed = true;
-  addLog('hun', `${h.def.icon} ${h.def.name} erneuert eine Karte gratis.`, 'hun');
+  addLog('hun', `${h.def.icon} ${h.def.name} verkürzt eine Sperre um 1 Runde.`, 'hun');
   renderAll();
 }
 
@@ -1285,9 +1299,9 @@ function hunterRebootHQ() {
 
 function hunterArrestOrInspect() {
   const h = curHunter();
-  if (h.ap < 1 || !h.cards.arrest) return;
+  if (h.ap < 1 || !isReady(h, 'arrest')) return;
   h.ap -= 1;
-  h.cards.arrest = false;
+  useCard(h, 'arrest');
 
   // 1. Check Fugitive Capture!
   if (G.fug.node === h.node) {
@@ -1319,7 +1333,7 @@ function hunterArrestOrInspect() {
 
 function hunterUseSkill() {
   const h = curHunter();
-  if (h.ap < 1 || !h.cards.skill) return;
+  if (h.ap < 1 || !isReady(h, 'skill')) return;
   if (h.def.type === 'hq' && G.hqBlackout > 0) return;
 
   if (h.id === 'cyber') {
@@ -1349,7 +1363,7 @@ function hunterUseSkill() {
     };
     renderAll();
   } else if (h.id === 'profiler') {
-    h.ap -= 1; h.cards.skill = false;
+    h.ap -= 1; useCard(h, 'skill');
     const unrevealed = G.fug.skills.filter(s => !G.fug.revealedSkills.includes(s));
     if (unrevealed.length) {
       const rev = unrevealed[0];
@@ -1367,7 +1381,7 @@ function hunterUseSkill() {
     }
     renderAll();
   } else if (h.id === 'k9') {
-    h.ap -= 1; h.cards.skill = false;
+    h.ap -= 1; useCard(h, 'skill');
     // Check smoke or demo or water disruption
     const smoky = G.smoke.some(s => s.node === h.node);
     const demoHere = isNodeBlockedByDemo(h.node);
@@ -1395,7 +1409,7 @@ function hunterUseSkill() {
     }
     renderAll();
   } else if (h.id === 'charmer') {
-    h.ap -= 1; h.cards.skill = false;
+    h.ap -= 1; useCard(h, 'skill');
     const dKey = nodeMap[h.node].d;
     if (dKey === 'industrie' || dKey === 'hafen') {
       addLog('hun', `🎭 ${DISTRICTS[dKey].name}: Hier ist niemand zum Befragen.`, 'hun');
@@ -1421,7 +1435,7 @@ function hunterUseSkill() {
     }
     renderAll();
   } else if (h.id === 'forensic') {
-    h.ap -= 1; h.cards.skill = false;
+    h.ap -= 1; useCard(h, 'skill');
     const adj = [h.node, ...getReachableNodes(h.node, 'walk1', false)];
     const nearMarkers = G.markers.filter(m => !m.burned && adj.includes(m.node));
     if (nearMarkers.length) {
@@ -1466,10 +1480,10 @@ function startCommanderLockdown() {
 
 function cyberDebunkScandal() {
   const h = curHunter();
-  if (h.id !== 'cyber' || G.scandal <= 0 || h.ap < 1 || !h.cards.skill || G.hqBlackout > 0) return;
-  h.ap -= 1; h.cards.skill = false;
+  if (h.id !== 'cyber' || G.scandal <= 0 || h.ap < 1 || !isReady(h, 'skill') || G.hqBlackout > 0) return;
+  h.ap -= 1; useCard(h, 'skill');
   G.scandal = 0;
-  addLog('sys', `📡 Der Cyber-Ermittler entlarvt den Skandal als Fälschung. Zeugen melden sich wieder.`, 'all');
+  addLog('sys', `📡 Der Cyber-Ermittler entlarvt den Skandal als Fälschung. Krach wird wieder gemeldet.`, 'all');
   renderAll();
 }
 
@@ -1529,6 +1543,7 @@ function commitHuntersTurn() {
   G.fug.movedThisTurn = false;
   G.fug.tacticUsedThisTurn = false;
   G.fug.wasLoudThisTurn = false;
+  G.fug.stealthActive = false;
 
   if (G.mode === 'solo_hun') {
     runFugitiveAI();
@@ -1586,7 +1601,7 @@ function onNodeClick(nodeId) {
     executeHunterMove(nodeId);
   } else if (tm.type === 'cyber_skill') {
     const h = G.hunters[tm.payload.hunterIdx];
-    h.ap -= 1; h.cards.skill = false;
+    h.ap -= 1; useCard(h, 'skill');
     // Check if there is a KI demo on this node -> debunk it!
     const demoIdx = G.demos.findIndex(d => d.node === nodeId);
     if (demoIdx >= 0) {
@@ -1621,7 +1636,7 @@ function onNodeClick(nodeId) {
           G.pendingLockdown = false;
           addLog('sys', `🚧 Der Einsatzleiter sperrt sofort ${edge.a} bis ${edge.b}.`, 'all');
         } else {
-          h.ap -= 1; h.cards.skill = false; h.barricadesLeft--;
+          h.ap -= 1; useCard(h, 'skill'); h.barricadesLeft--;
           addLog('sys', `🚧 Barrikade zwischen ${edge.a} und ${edge.b} (noch ${h.barricadesLeft}).`, 'all');
         }
       }
@@ -1648,10 +1663,10 @@ function normBelief(p) {
   for (const k in p) p[k] /= s;
   return p;
 }
-function spreadBelief(p) {
+function spreadBelief(p, quiet = false) {
   const q = {};
   for (const n in p) {
-    const t = [...new Set([...getReachableNodes(n, 'walk2', true), ...getReachableNodes(n, 'metro', true)])];
+    const t = [...new Set([...getReachableNodes(n, quiet ? 'walk1' : 'walk2', true), ...getReachableNodes(n, 'metro', true)])];
     if (!t.length) t.push(n);
     t.forEach(x => q[x] = (q[x] || 0) + p[n] / t.length);
   }
@@ -1666,7 +1681,11 @@ function hintAt(nodes, stillStanding) {
   return normBelief(q);
 }
 function updateBelief() {
-  G.belief = normBelief(spreadBelief(G.belief));
+  // Kein Krach gemeldet heißt: wahrscheinlich nur geschlichen
+  const quiet = !G.noise && G.scandal === 0 && G.hqBlackout === 0;
+  const far = spreadBelief(G.belief), slow = quiet ? spreadBelief(G.belief, true) : far;
+  G.belief = {}; for (const k in far) G.belief[k] = quiet ? far[k] * 0.35 + (slow[k] || 0) * 0.65 : far[k];
+  G.belief = normBelief(G.belief);
   G.publicHints.forEach(h => {
     if (h.nodes) G.belief = hintAt(h.nodes, h.still);
     if (h.district) { const q = {}; for (const k in G.belief) if (nodeMap[k].d === h.district) q[k] = G.belief[k]; if (Object.keys(q).length) G.belief = normBelief(q); }
@@ -1676,7 +1695,7 @@ function updateBelief() {
 }
 function arrestReach(h, fresh) {
   // Punkte, die ein Jäger in einem Zug erreicht und dann noch durchsuchen kann
-  const c = fresh ? { sprint: true, metro: true } : h.cards, r = { [h.node]: null };
+  const c = { sprint: isReady(h, 'sprint'), metro: isReady(h, 'metro') }, r = { [h.node]: null };
   if (fresh || h.ap >= 2) {
     getReachableNodes(h.node, 'walk1', false).forEach(n => r[n] = ['walk1', null]);
     if (c.metro) getReachableNodes(h.node, 'metro', false).forEach(n => { if (!(n in r)) r[n] = ['metro', 'metro']; });
@@ -1690,7 +1709,7 @@ function runFugitiveAI() {
   const f = G.fug;
   const goalPlaces = () => G.missions.filter(m => !m.done && !m.closed).flatMap(m => m.places);
   const exits = () => G.markers.filter(m => m.kind === 'exit' && !m.burned).map(m => m.node);
-  const reach = G.hunters.map(h => arrestReach(h, true));
+  const reach = G.hunters.map(h => isReady(h, 'arrest') ? arrestReach(h, true) : {}); // Sperren liegen offen auf dem Tisch
   const danger = n => reach.filter(r => n in r).length;
   let seen = normBelief(spreadBelief(G.belief));
   const freeSpot = () => !nodeMap[f.node].hq && !G.markers.some(m => m.node === f.node && !m.burned);
@@ -1705,7 +1724,8 @@ function runFugitiveAI() {
       const pool = NODES.filter(n => n.id !== f.node && !n.hq && shortestDistance(n.id, f.node) >= 3 && !G.markers.some(m => m.node === n.id && !m.burned));
       if (pool.length) { const b = pool[Math.floor(Math.random()*pool.length)].id; placeExitPair(f.node, b); seen = hintAt([f.node, b], 0.3); return; }
     }
-    if (f.skills.includes('ghost') && f.gpsTracked) return fugBurnerReset();
+    if (f.skills.includes('chameleon') && afterMove && d > 0 && fugReady('hide') && !f.wasLoudThisTurn) return fugHide();
+    if (f.skills.includes('ghost') && f.gpsTracked && fugReady('phone')) return fugBurnerReset();
     if (afterMove && f.skills.includes('demo') && f.charges > 0 && G.hunters.some(h => h.id === 'k9' && shortestDistance(h.node, f.node) <= 2)) return fugSmokeBomb();
   };
 
@@ -1718,11 +1738,11 @@ function runFugitiveAI() {
     opts.forEach(o => {
       const d = danger(o.n), p = seen[o.n] || 0;
       const better = Object.keys(seen).filter(k => seen[k] > p && danger(k) > 0).length;
-      const caught = d ? Math.min(1, Math.max(0.1, (d + 1 - better * 0.5) / 3)) * Math.min(1, 0.15 + p * 5) : 0;
+      const canHide = f.skills.includes('chameleon') && fugReady('hide') && o.m !== 'walk2' && !f.tacticUsedThisTurn;
+      const caught = canHide ? 0.05 : d ? Math.min(1, Math.max(0.1, (d + 1 - better * 0.5) / 3)) * Math.min(1, 0.15 + p * 5) : 0;
       let s = -(goals.length ? Math.min(...goals.map(g => shortestDistance(o.n, g))) : 0) - 7 * caught + Math.random() * 0.6;
       if (G.hunters.some(h => h.node === o.n)) s -= 4;
-      if (o.m === 'walk2' || o.m === 'rooftop') s -= witnessRisk(o.n) * 0.2;
-      if (f.skills.includes('chameleon') && o.m === 'walk1') s += 2;
+      if (o.m === 'walk2' && G.scandal === 0 && G.hqBlackout === 0 && makesNoise(o.n, 'walk2')) s -= 1.2;
       if (!goals.length && nodeMap[o.n].d !== 'hq') s += 1;
       if (bonusAt(o.n) && !d) s += 1.2;
       if (!best || s > best.s) best = { ...o, s };
@@ -1754,20 +1774,19 @@ function runHuntersAI() {
     G.activeHunterIdx = i; const h = G.hunters[i]; let guard = 0;
     if (G.hqBlackout > 1 && h.node === 'H2' && h.ap >= 2 && i === 0) { hunterRebootHQ(); continue; }
     while (h.ap > 0 && G.phase !== 'gameover' && guard++ < 6) {
-      if (!h.cards.arrest) { hunterRefreshAll(); continue; }
       const marks = G.markers.filter(m => !m.burned).map(m => m.node);
       const r = arrestReach(h, false);
       // Beim Fluchtversuch zählt nur noch: verdächtige Orte durchsuchen
-      const value = n => (G.escaping ? (marks.includes(n) ? 1 + B(n) : 0) : B(n) + (marks.includes(n) ? 0.07 : 0));
+      const value = n => !isReady(h, 'arrest') ? 0 : (G.escaping ? (marks.includes(n) ? 1 + B(n) : 0) : B(n) + (marks.includes(n) ? 0.07 : 0));
       const best = Object.keys(r).sort((a, b) => value(b) - value(a))[0];
-      if (h.cards.skill && h.ap >= 2 && value(best) < 0.2 && ['k9', 'charmer', 'forensic'].includes(h.id)) { hunterUseSkill(); continue; }
+      if (isReady(h, 'skill') && h.ap >= 2 && value(best) < 0.2 && ['k9', 'charmer', 'forensic'].includes(h.id)) { hunterUseSkill(); continue; }
       if (value(best) >= 0.08) { if (best !== h.node) moveTo(i, best, r[best]); search(); continue; }
       const goals = allMissionsDone() ? marks : G.missions.filter(m => !m.done && !m.closed).flatMap(m => m.places);
       const hot = Object.keys(G.belief).sort((a, b) => B(b) - B(a))[i];
       const target = goals.length && i > 0 ? goals.sort((a, b) => (shortestDistance(h.node, a) - B(a)*9) - (shortestDistance(h.node, b) - B(b)*9))[0] : hot;
-      if (!target || shortestDistance(h.node, target) <= 1) { if (h.ap === 1 && !(h.cards.sprint && h.cards.skill)) hunterRefreshAll(); else h.ap = 0; break; }
+      if (!target || shortestDistance(h.node, target) <= 1) { h.ap = 0; break; }
       const opts = getReachableNodes(h.node, 'walk1', false).map(n => [n, ['walk1', null]]);
-      if (h.cards.sprint) getReachableNodes(h.node, 'walk2', false).forEach(n => opts.push([n, ['walk2', 'sprint']]));
+      if (isReady(h, 'sprint')) getReachableNodes(h.node, 'walk2', false).forEach(n => opts.push([n, ['walk2', 'sprint']]));
       if (!opts.length) { h.ap = 0; break; }
       opts.sort((a, b) => shortestDistance(a[0], target) - shortestDistance(b[0], target));
       moveTo(i, opts[0][0], opts[0][1]);
@@ -1914,6 +1933,9 @@ function mapSvg() {
     h += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="16" fill="${d.fill}" stroke="${hp ? '#63399f' : 'none'}" stroke-width="4"/>`;
   });
   h += DECOR;
+  // Krach: das ganze Viertel leuchtet auf
+  const loud = G && G.noise && DISTRICTS[G.noise.district];
+  if (loud) h += `<rect class="noise" x="${loud.x}" y="${loud.y}" width="${loud.w}" height="${loud.h}" rx="16" fill="#ff8a1f" fill-opacity=".34" stroke="#c24a00" stroke-width="7"/>`;
 
   // 2. Wege: erst Straßen, dann alles andere darüber
   const order = { street: 0, rooftop: 1, breach: 2, metro: 3 };
@@ -1938,8 +1960,13 @@ function mapSvg() {
   Object.entries(DISTRICTS).forEach(([key, d]) => {
     const hp = G && (view === 'hunters' || view === 'replay') && G.honeypots.some(p => p.district === key);
     const lx = key === 'fluss' ? 290 : d.x + 13, ly = key === 'fluss' ? 283 : d.y + 21;
-    h += `<text x="${lx}" y="${ly}" class="lb" font-size="14" font-weight="800" fill="${d.ink}">${d.name}<tspan font-weight="600" font-size="12"> · Zeugen ${d.risk} von 6${hp ? ' · 📡 Honeypot' : ''}</tspan></text>`;
+    h += `<text x="${lx}" y="${ly}" class="lb" font-size="14" font-weight="800" fill="${d.ink}">${d.name}<tspan font-weight="600" font-size="12">${hp ? ' · 📡 Honeypot' : ''}</tspan></text>`;
   });
+
+  if (loud) {
+    const t = `🔊 Krach in Runde ${G.noise.round}`, w = 142, x = loud.x + loud.w - w - 10, y = G.noise.district === 'fluss' ? loud.y + 4 : loud.y + 6;
+    h += `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#c24a00"/><text x="${x+w/2}" y="${y+17}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff">${t}</text>`;
+  }
 
   // 4. Fluchtroute am Ende
   if (view === 'replay') {
@@ -1991,6 +2018,11 @@ function mapSvg() {
       h += `<circle cx="${ox}" cy="${oy}" r="14" fill="${f.fug ? '#0b7450' : (f.act ? '#ffe07a' : '#fff')}" stroke="${f.fug ? '#fff' : '#bd2b2b'}" stroke-width="3"/><text x="${ox}" y="${oy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${f.fug ? 'G' : f.icon}</text>`;
     });
     h += `</g>`;
+  });
+  // Beschriftung der eigenen Marker, zuletzt gezeichnet, damit nichts sie verdeckt
+  if (view === 'fugitive' || view === 'replay') G.markers.filter(m => !m.burned).forEach(m => {
+    const n = nodeMap[m.node], real = m.kind === 'exit', t = real ? (view === 'replay' ? 'Echter Ausweg' : 'Dein Ausweg') : 'Köder', w = real ? 104 : 54;
+    h += `<g pointer-events="none"><rect x="${n.x - w/2}" y="${n.y + 38}" width="${w}" height="21" rx="10.5" fill="${real ? '#0b7450' : '#fff'}" stroke="${real ? '#fff' : '#17242f'}" stroke-width="1.6"/><text x="${n.x}" y="${n.y + 53}" text-anchor="middle" font-size="13" font-weight="800" fill="${real ? '#fff' : '#17242f'}">${t}</text></g>`;
   });
   return h;
 }
@@ -2081,6 +2113,30 @@ function renderGoalsHtml() {
     + fold('bonus', 'Bonusziele (freiwillig)', bonus);
 }
 
+// Sagt dem Gejagten immer genau eine Sache: was er jetzt tun soll
+function nextStepHtml() {
+  const f = G.fug, free = !f.tacticUsedThisTurn, here = exitHereNow();
+  const exits = G.markers.filter(m => m.kind === 'exit' && !m.burned).map(m => m.node);
+  const near = list => [...list].sort((a, b) => shortestDistance(f.node, a) - shortestDistance(f.node, b))[0];
+  const mustMove = !f.movedThisTurn && canFugMove();
+  let head, sub;
+  if (G.escaping) { head = 'Du fliehst gerade!'; sub = 'Beende die Runde. Finden Dich die Jäger jetzt nicht, hast Du gewonnen.'; }
+  else if (allMissionsDone()) {
+    if (here && free) { head = `Tippe auf „Hier fliehen“`; sub = 'Du stehst an Deinem Ausweg. Danach haben die Jäger noch eine Runde.'; }
+    else if (here && !mustMove) { head = 'Beende die Runde und flieh in der nächsten'; sub = 'Deine Taktik ist für diese Runde verbraucht. In der nächsten Runde tippst Du zuerst auf „Hier fliehen“.'; }
+    else if (exits.length) { head = `Geh zu Deinem Ausweg auf ${near(exits)} und flieh`; sub = 'Dort tippst Du auf „Hier fliehen“.'; }
+    else { head = 'Leg einen neuen Ausweg'; sub = `Du hast gerade keinen. ${free ? 'Er kommt auf das Feld, auf dem Du stehst.' : 'Das geht in der nächsten Runde wieder.'}`; }
+  } else {
+    const m = missionAt(f.node), left = G.missions.filter(x => !x.done && !x.closed);
+    if (m && free) { head = `Erledige hier Deine Mission: ${m.name}`; sub = 'Die Jäger erfahren dann, wo sie passiert ist.'; }
+    else if (m && !mustMove) { head = 'Beende die Runde'; sub = `Deine Taktik ist verbraucht. ${m.name} erledigst Du in der nächsten Runde.`; }
+    else { const n = near(left.flatMap(x => x.places).filter(x => x !== f.node)); head = `Geh zu einem Missionsort, zum Beispiel ${placeName(n)}`; sub = exits.length ? `Dein Ausweg liegt schon auf ${exits.join(' und ')}.` : 'Leg unterwegs einen Ausweg. Den brauchst Du am Ende zum Gewinnen.'; }
+  }
+  const done = doneMissions(), step = (ok, on, t) => `<span class="${ok ? 'ok' : on ? 'on' : ''}">${ok ? '✓ ' : ''}${t}</span>`;
+  return `<div class="box next"><div class="track">${step(allMissionsDone(), !allMissionsDone(), `Missionen ${done} von ${G.need}`)}${step(exits.length > 0, allMissionsDone(), exits.length ? `Ausweg ${exits.join(', ')}` : 'Ausweg fehlt')}${step(false, allMissionsDone() && exits.length > 0, 'Fliehen')}</div>
+    <div class="next-head">${head}</div><div class="next-sub">${sub}</div></div>`;
+}
+
 function renderSidePanel() {
   const sp = document.getElementById('sidePanel');
 
@@ -2109,12 +2165,13 @@ function renderSidePanel() {
     const activeExits = G.markers.filter(m => m.kind === 'exit' && !m.burned);
 
     sp.innerHTML = `
-      <div class="box" style="border-color:var(--fugitive);">
+      ${nextStepHtml()}
+      <div class="box">
         <div class="box-title"><span>Du bist bei ${placeName(f.node)}</span><span class="tag tag-local">Datenspur ${f.footprint}</span></div>
         <div class="box-text">
           Skills: <strong>${f.skills.map(s=>FUG_SKILLS_DEF[s].name).join(' und ')}</strong><br>
-          ${f.skills.includes('chameleon') ? `Tarnung: <strong style="color:${f.stealthActive?'var(--fugitive)':'var(--hunter)'}">${f.stealthActive?'aktiv':'aufgeflogen'}</strong><br>` : ''}
-          Echte Auswege: <strong>${activeExits.length ? activeExits.map(e=>e.node).join(', ') : 'noch keiner'}</strong>
+          ${f.stealthActive ? '<strong style="color:var(--fugitive)">🦎 Du bist diese Runde getarnt</strong><br>' : ''}
+          Dein Ausweg: <strong>${activeExits.length ? activeExits.map(e=>placeName(e.node)).join(' und ') : 'noch keiner'}</strong>
         </div>
       </div>
 
@@ -2122,11 +2179,11 @@ function renderSidePanel() {
         <div class="box-title"><span>1. Bewegen</span><span>${f.movedThisTurn?'erledigt':'Pflicht'}</span></div>
         <div class="btn-grid">
           <button ${f.movedThisTurn?'disabled':''} onclick="startFugMove('walk1')">🦶 Schleichen (1)</button>
-          <button ${f.movedThisTurn?'disabled':''} onclick="startFugMove('walk2')">🏃 Eilen (2)</button>
+          <button ${f.movedThisTurn?'disabled':''} onclick="startFugMove('walk2')">🏃 Eilen (2) 🔊</button>
           <button ${(f.movedThisTurn || !curN.metro || G.metroBlackout>0 || getAlarmStage()>=4)?'disabled':''} onclick="startFugMove('metro')">🚇 U-Bahn</button>
           ${f.skills.includes('climber') ? `<button ${f.movedThisTurn?'disabled':''} class="amber-btn" onclick="startFugMove('rooftop')">🧗 Dächer</button>` : ''}
         </div>
-        <div class="box-text" style="margin-top:7px;">Wer eilt oder klettert, kann von Zeugen gesehen werden. Schleichen ist sicher.</div>
+        <div class="box-text" style="margin-top:7px;">${f.wasLoudThisTurn && f.history[f.history.length-1].mode === 'walk2' && makesNoise(f.node, 'walk2') ? `<strong>🔊 Das war laut.</strong> Die Jäger erfahren gleich das Viertel: ${DISTRICTS[nodeMap[f.node].d].name}.` : '🔊 Eilen macht Krach: Alle erfahren das Viertel, aber nicht das Feld. Schleichen ist leise.'}</div>
       </div>
 
       <div class="box">
@@ -2135,23 +2192,24 @@ function renderSidePanel() {
           ${(allMissionsDone() && exitHere) ? `<button class="primary" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugAttemptEscape()">🚪 Hier fliehen</button>` : ''}
           ${missionHere ? `<button class="amber-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugCompleteMission()">🎯 ${missionHere.name}</button>` : ''}
           ${spDef ? `<button class="purple-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugTriggerSpecial()">${spDef.icon} Bonus: ${spDef.name}</button>` : ''}
-          <button ${f.tacticUsedThisTurn?'disabled':''} onclick="startPrepExitWithBluff()">🚪 Ausweg und Köder legen (${activeExits.length} von 2)</button>
+          <button ${(f.tacticUsedThisTurn||activeExits.length>=2||G.markers.some(m=>m.node===f.node&&!m.burned))?'disabled':''} onclick="startPrepExitWithBluff()">🚪 ${activeExits.length ? 'Zweiten Ausweg' : 'Meinen Ausweg'} hier auf ${f.node} legen</button>
           ${f.skills.includes('ghost') ? `
             <div class="btn-grid">
               <button ${(f.tacticUsedThisTurn||f.demoReady<=0)?'disabled':''} onclick="startFugDemoBluff()">📣 Menge (${f.demoReady})</button>
-              <button ${f.tacticUsedThisTurn?'disabled':''} onclick="fugBurnerReset()">🔥 Handy weg</button>
+              <button ${(f.tacticUsedThisTurn||!fugReady('phone'))?'disabled':''} onclick="fugBurnerReset()">🔥 ${fugReady('phone')?'Handy weg':`ab Runde ${f.freeFrom.phone}`}</button>
             </div>` : ''}
           ${f.skills.includes('demo') ? `
             <div class="btn-grid">
               <button ${(f.tacticUsedThisTurn||f.charges<=0)?'disabled':''} class="hunter-btn" onclick="startFugBreach()">💥 Sprengen (${f.charges})</button>
               <button ${(f.tacticUsedThisTurn||f.charges<=0)?'disabled':''} onclick="fugSmokeBomb()">💨 Rauch (${f.charges})</button>
             </div>` : ''}
+          ${f.skills.includes('chameleon') ? `<button ${(f.tacticUsedThisTurn||!fugReady('hide')||f.wasLoudThisTurn)?'disabled':''} onclick="fugHide()">🦎 ${!fugReady('hide')?`Tarnen, ab Runde ${f.freeFrom.hide}`:f.wasLoudThisTurn?'Tarnen, dafür warst Du zu laut':'Tarnen'}</button>` : ''}
           ${f.skills.includes('mafia') ? `<button ${(f.tacticUsedThisTurn||f.bribes<=0)?'disabled':''} onclick="startFugBribe()">🕶️ Barrikade öffnen (${f.bribes})</button>` : ''}
-          <button class="ghost-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugSkipTacticForStep()">🦶 Stattdessen 1 Schritt extra</button>
+          <button class="ghost-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugSkipTacticForStep()">🦶 Stattdessen 1 leiser Schritt extra</button>
         </div>
       </div>
 
-      <button class="primary" style="width:100%; padding:13px; flex-shrink:0;" ${mustMove?'disabled':''} onclick="endFugitiveTurn()">
+      <button class="primary end-btn" ${mustMove?'disabled':''} onclick="endFugitiveTurn()">
         Runde beenden
       </button>
 
@@ -2174,17 +2232,17 @@ function renderSidePanel() {
     const canFreeRefresh = getAlarmStage() >= 3 && !h.freeRefreshUsed;
 
     const cardBtn = (key, icon, title, sub, clickFn, extraDisabled = false) => {
-      const exhausted = !h.cards[key];
+      const exhausted = !isReady(h, key);
       const locked = (key === 'skill' && hqBlocked) || (key === 'metro' && G.metroBlackout > 0);
       if (exhausted && canFreeRefresh) {
-        return `<button class="action-card exhausted" onclick="hunterFreeRefreshCard('${key}')">
+        return `<button class="action-card exhausted" onclick="hunterShortenCooldown('${key}')">
           <span class="c-name">${icon} ${title}</span>
-          <span class="c-sub" style="color:var(--fugitive); font-weight:700;">gratis erneuern</span>
+          <span class="c-sub" style="color:var(--fugitive); font-weight:700;">ab Runde ${h.freeFrom[key]}, tippen: 1 früher</span>
         </button>`;
       }
       return `<button class="action-card ${exhausted?'exhausted':''} ${locked?'locked':''}" ${(exhausted||locked||extraDisabled||h.ap<1)?'disabled':''} onclick="${clickFn}">
         <span class="c-name">${icon} ${title}</span>
-        <span class="c-sub">${locked?'fällt aus':(exhausted?'verbraucht':sub)}</span>
+        <span class="c-sub">${locked?'fällt aus':(exhausted?`gesperrt, ab Runde ${h.freeFrom[key]}`:sub)}</span>
       </button>`;
     };
 
@@ -2213,8 +2271,7 @@ function renderSidePanel() {
           <span>${h.ap} AP übrig</span>
         </div>
         <div class="btn-grid" style="margin-bottom:8px;">
-          <button ${h.ap<1?'disabled':''} onclick="hunterStartMove('walk1', null)">🦶 1 Schritt</button>
-          <button ${h.ap<1?'disabled':''} class="cyan-btn" onclick="hunterRefreshAll()">🔄 Karten erneuern</button>
+          <button style="grid-column:1/-1;" ${h.ap<1?'disabled':''} onclick="hunterStartMove('walk1', null)">🦶 1 Schritt</button>
         </div>
         <div class="card-grid">
           ${cardBtn('sprint', '🏃', 'Eilmarsch', 'bis 2 Felder', "hunterStartMove('walk2','sprint')")}
@@ -2227,12 +2284,12 @@ function renderSidePanel() {
             🛡️ HQ neu starten (2 AP)
           </button>` : ''}
         ${(h.id === 'cyber' && G.scandal > 0 && G.hqBlackout === 0) ? `
-          <button class="amber-btn" style="width:100%; margin-top:8px;" ${(h.ap<1||!h.cards.skill)?'disabled':''} onclick="cyberDebunkScandal()">
+          <button class="amber-btn" style="width:100%; margin-top:8px;" ${(h.ap<1||!isReady(h, 'skill'))?'disabled':''} onclick="cyberDebunkScandal()">
             📡 Skandal beenden (1 AP)
           </button>` : ''}
       </div>
 
-      <button class="hunter-btn" style="width:100%; padding:13px; flex-shrink:0;" onclick="endHuntersTurn()">
+      <button class="hunter-btn end-btn" onclick="endHuntersTurn()">
         Runde beenden
       </button>
 
@@ -2304,13 +2361,13 @@ function openRulesModal() {
     <p><strong>Der Gejagte</strong> zieht verdeckt. Er schafft 2 von 3 Missionen (oder 3 von 4) und flieht dann über einen echten Ausweg. <strong>Die Jäger</strong> gewinnen, wenn sie sein Feld durchsuchen.</p>
     <p><strong>Missionen:</strong> Das Spiel lost sie jedes Mal neu aus. Jede hat 3 mögliche Orte, die alle kennen. Der Gejagte nimmt einen davon. Ist die Mission erledigt, erfahren die Jäger, wo.</p>
     <p><strong>Bonusziele:</strong> HQ hacken (H3), Skandal (Z2) und Strom abschalten (I1) sind freiwillig. Jedes geht einmal, hilft 3 Runden lang und kostet +1 Alarm.</p>
-    <p><strong>Ausweg und Köder:</strong> Der Gejagte legt den echten Ausweg auf sein eigenes Feld und einen Köder auf ein anderes. Die Jäger sehen zwei gleiche Fragezeichen.</p>
-    <p><strong>Flucht:</strong> Startet der Gejagte die Flucht, haben die Jäger noch eine Runde. Finden sie ihn oder zerstören sie den Ausweg, geht es weiter.</p>
-    <p><strong>Zug des Gejagten:</strong> einmal bewegen und eine Taktik, in beliebiger Reihenfolge. Wer eilt oder klettert, kann von Zeugen gesehen werden. Das Risiko steht am Viertel.</p>
-    <p><strong>Zug der Jäger:</strong> Jeder hat 2 AP und 4 Karten. Eine benutzte Karte ist verbraucht. „Karten erneuern“ kostet 1 AP und bringt alle zurück.</p>
+    <p><strong>Ausweg und Köder:</strong> Der Ausweg kommt immer auf das Feld, auf dem der Gejagte steht. Dazu legt er einen Köder auf ein anderes Feld. Die Jäger sehen zwei gleiche Fragezeichen.</p>
+    <p><strong>So gewinnt der Gejagte:</strong> Missionen schaffen, zum eigenen Ausweg gehen, „Hier fliehen“ tippen. Dann haben die Jäger noch eine Runde. Finden sie ihn, gewinnen sie. Zerstören sie nur den Ausweg, braucht er einen neuen.</p>
+    <p><strong>Zug des Gejagten:</strong> einmal bewegen und eine Taktik, in beliebiger Reihenfolge. <strong>Eilen macht Krach:</strong> Das Viertel leuchtet auf der Karte auf, das genaue Feld bleibt geheim. Schleichen, U-Bahn und Dächer sind leise.</p>
+    <p><strong>Zug der Jäger:</strong> Jeder hat 2 AP, jede Aktion kostet 1 AP. Ein einzelner Schritt geht immer. Alles andere ist nach dem Einsatz gesperrt: Durchsuchen, Eilmarsch und U-Bahn 1 Runde, Hund, Forensiker, Charmeur und Barrikade 2 Runden, Honeypot und Profiler 3 Runden.</p>
     <p style="margin-bottom:0;"><strong>Alarm:</strong><br>
-      ab 4: Zeugen sehen mehr, der Einsatzleiter bekommt eine Barrikade dazu<br>
-      ab 8: jeder Jäger erneuert pro Runde eine Karte gratis<br>
+      ab 4: der Einsatzleiter bekommt eine Barrikade dazu<br>
+      ab 8: jeder Jäger verkürzt pro Runde eine Sperre um 1<br>
       bei 12: Jäger haben 3 AP, der Gejagte darf nicht mehr U-Bahn fahren<br>
       Passiert 2 Runden lang nichts, steigt der Alarm um 1.</p>
   `, [{ label: 'Verstanden', cls: 'primary', fn: closeModal }]);
