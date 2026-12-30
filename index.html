@@ -4,207 +4,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="SHADOW GRID">
-<meta name="theme-color" content="#0b0f17">
+<meta name="theme-color" content="#e4edef">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
-<title>SHADOW GRID — Taktisches Katz-und-Maus-Brettspiel</title>
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>SHADOW GRID: Brettspiel für 1 bis 2 Spieler</title>
 <style>
 :root {
-  --bg: #0a0e17;
-  --panel: #121927;
-  --panel2: #182235;
-  --border: #25344d;
-  --text: #e6edf7;
-  --muted: #8ea0bc;
-  --fugitive: #10b981;
-  --fugitive-dim: rgba(16,185,129,0.18);
-  --hunter: #ef4444;
-  --hunter-dim: rgba(239,68,68,0.18);
-  --cyan: #38bdf8;
-  --amber: #f59e0b;
-  --purple: #a855f7;
-  --danger: #f43f5e;
-  --radius: 12px;
+  --bg: #e4edef; --panel: #ffffff; --panel2: #f1f6f7; --border: #b9c8ce; --text: #17242f; --muted: #465865;
+  --fugitive: #0b7450; --fugitive-dim: #dcf3e8; --hunter: #bd2b2b; --hunter-dim: #fbe3e0;
+  --cyan: #12609e; --amber: #f5b82a; --purple: #63399f; --danger: #a80f35; --radius: 14px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 html, body {
-  margin: 0; padding: 0; width: 100%; height: 100%;
-  background: var(--bg); color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  overflow: hidden;
-  touch-action: manipulation;
+  margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden; touch-action: manipulation;
 }
 button {
-  font-family: inherit; cursor: pointer; border: 1px solid var(--border);
-  background: var(--panel2); color: var(--text); border-radius: 10px;
-  padding: 10px 14px; font-size: 14px; font-weight: 600;
-  min-height: 44px; transition: all 0.15s ease;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit; cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 11px; padding: 10px 14px; font-size: 14px; font-weight: 650; min-height: 44px;
+  transition: background .15s, border-color .15s, transform .1s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
-button:active { transform: scale(0.97); }
-button:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
-button.primary { background: var(--fugitive); color: #04130d; border-color: var(--fugitive); }
+button:active { transform: scale(0.98); }
+button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+button:disabled { background: #e9eff1; color: #6a7a85; border-color: #d3dde1; cursor: not-allowed; transform: none; }
+button.primary { background: var(--fugitive); color: #fff; border-color: var(--fugitive); }
 button.hunter-btn { background: var(--hunter); color: #fff; border-color: var(--hunter); }
-button.cyan-btn { background: var(--cyan); color: #061621; border-color: var(--cyan); }
-button.amber-btn { background: var(--amber); color: #1a1002; border-color: var(--amber); }
+button.cyan-btn { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+button.amber-btn { background: var(--amber); color: #2b1d00; border-color: #c98f0b; }
 button.purple-btn { background: var(--purple); color: #fff; border-color: var(--purple); }
-button.ghost-btn { background: transparent; border-color: var(--border); color: var(--muted); }
-button.selected { box-shadow: 0 0 0 2px var(--cyan); border-color: var(--cyan); background: rgba(56,189,248,0.16); }
-button.selected-fug { box-shadow: 0 0 0 2px var(--fugitive); border-color: var(--fugitive); background: var(--fugitive-dim); }
-button.selected-hun { box-shadow: 0 0 0 2px var(--hunter); border-color: var(--hunter); background: var(--hunter-dim); }
+button.ghost-btn { background: #fff; border-color: var(--border); color: var(--text); }
+button.primary:disabled, button.hunter-btn:disabled, button.cyan-btn:disabled, button.amber-btn:disabled, button.purple-btn:disabled { background: #e9eff1; color: #6a7a85; border-color: #d3dde1; }
+button.selected { border-color: var(--cyan); background: #dcebf7; box-shadow: 0 0 0 1px var(--cyan); }
 
 .screen { display: none; width: 100%; height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .screen.active { display: flex; flex-direction: column; }
 
-/* SETUP & DRAFT */
+/* STARTBILDSCHIRM */
 .setup-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; max-width: 1040px; width: 100%; margin: 0 auto; }
-.brand-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
-.brand-title { font-size: 28px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, var(--cyan), var(--fugitive)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
-.brand-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.brand-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.brand-title { font-size: 32px; font-weight: 850; letter-spacing: 0.5px; color: var(--text); margin: 0; }
+.brand-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .section-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
-.section-title { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--cyan); margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; }
+.section-title { font-size: 18px; font-weight: 750; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.section-note { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0 0 12px 0; }
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
-.pick-card {
-  background: var(--panel2); border: 1.5px solid var(--border); border-radius: 10px;
-  padding: 12px; text-align: left; cursor: pointer; transition: all 0.15s;
-  display: flex; flex-direction: column; gap: 5px;
-}
-.pick-card:active { transform: scale(0.985); }
-.pick-card.picked-hun { border-color: var(--hunter); background: rgba(239,68,68,0.14); }
-.pick-card.picked-fug { border-color: var(--fugitive); background: rgba(16,185,129,0.14); }
-.pick-card.picked-mode { border-color: var(--cyan); background: rgba(56,189,248,0.14); }
-.pick-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
-.pick-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-.tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; letter-spacing: 0.4px; }
-.tag-hq { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.45); }
-.tag-local { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
-.tag-warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
-.tag-danger { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+.pick-card { background: var(--panel2); border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+.pick-card.picked-hun { border-color: var(--hunter); background: var(--hunter-dim); }
+.pick-card.picked-fug { border-color: var(--fugitive); background: var(--fugitive-dim); }
+.pick-card.picked-mode { border-color: var(--cyan); background: #dcebf7; }
+.pick-card.plain { cursor: default; }
+.pick-head { display: flex; justify-content: space-between; align-items: center; font-weight: 750; font-size: 15.5px; gap: 8px; }
+.pick-desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.tag-hq { background: #e9e0f6; color: #4b2788; }
+.tag-local { background: #d3eee1; color: #07543a; }
+.tag-warn { background: #fdebbf; color: #5e3f00; }
+.tag-danger { background: #f9d6d2; color: #7f1616; }
 
-/* MAIN GAME LAYOUT */
-.topbar {
-  background: var(--panel); border-bottom: 1px solid var(--border);
-  padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap; min-height: 54px; flex-shrink: 0;
-}
-.top-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pill {
-  background: var(--panel2); border: 1px solid var(--border); border-radius: 99px;
-  padding: 5px 11px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
-}
-.pill.fug { border-color: var(--fugitive); color: #6ee7b7; background: rgba(16,185,129,0.14); }
-.pill.hun { border-color: var(--hunter); color: #fca5a5; background: rgba(239,68,68,0.14); }
-.pill.alarm1 { border-color: var(--cyan); color: var(--cyan); }
-.pill.alarm2 { border-color: var(--amber); color: var(--amber); }
-.pill.alarm3 { border-color: #fb923c; color: #fdba74; background: rgba(249,115,22,0.15); }
-.pill.alarm4 { border-color: var(--danger); color: #fda4af; background: rgba(244,63,94,0.25); animation: pulse 1.4s infinite; }
-
-.alert-banner {
-  background: linear-gradient(90deg, rgba(239,68,68,0.92), rgba(185,28,28,0.92));
-  color: #fff; text-align: center; padding: 7px 14px; font-size: 13px; font-weight: 800;
-  letter-spacing: 0.6px; display: none; flex-shrink: 0;
-}
+/* SPIEL */
+.topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 54px; flex-shrink: 0; }
+.top-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-group button { min-height: 40px; padding: 5px 12px; font-size: 13.5px; }
+.pill { background: var(--panel2); border: 1.5px solid var(--border); border-radius: 99px; padding: 5px 11px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.pill.fug { border-color: var(--fugitive); color: #07543a; background: var(--fugitive-dim); }
+.pill.hun { border-color: var(--hunter); color: #7f1616; background: var(--hunter-dim); }
+.pill.alarm2 { border-color: #c98f0b; background: #fdf1d0; color: #5e3f00; }
+.pill.alarm3 { border-color: #cf5b12; background: #fde2cd; color: #6d2c03; }
+.pill.alarm4 { border-color: var(--danger); background: var(--danger); color: #fff; }
+.alert-banner { background: var(--hunter); color: #fff; text-align: center; padding: 7px 14px; font-size: 13.5px; font-weight: 700; display: none; flex-shrink: 0; }
 .alert-banner.show { display: block; }
-.alert-banner.scandal { background: linear-gradient(90deg, rgba(217,119,6,0.95), rgba(180,83,9,0.95)); }
-.alert-banner.blackout { background: linear-gradient(90deg, rgba(126,34,206,0.95), rgba(88,28,135,0.95)); }
+.alert-banner.scandal { background: #8a4b08; }
+.alert-banner.blackout { background: var(--purple); }
+.alert-banner.escape { background: var(--fugitive); }
 
 .game-body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
-.map-pane { flex: 1.55; display: flex; flex-direction: column; min-width: 0; position: relative; background: #070b12; }
-.map-toolbar {
-  padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: rgba(18,25,39,0.9);
-}
+.map-pane { flex: 1.7; display: flex; flex-direction: column; min-width: 0; position: relative; background: #cfe0d3; }
+.map-toolbar { padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--panel); }
 .layer-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip-btn {
-  min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 99px;
-  background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
-}
-.chip-btn.on { color: var(--text); border-color: var(--cyan); background: rgba(56,189,248,0.14); }
-.map-wrap { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 6px; }
-svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
+.chip-btn { min-height: 38px; padding: 4px 11px; font-size: 13px; border-radius: 99px; color: var(--muted); }
+.chip-btn::before { content: ''; width: 18px; border-top: 4px solid #9aa9b1; }
+.chip-btn.on { color: var(--text); border-color: var(--text); }
+#togMetro.on::before { border-top-color: #12609e; }
+#togRoof.on::before { border-top: 3px dashed #96560a; }
+#togBreach.on::before { border-top: 4px dotted #bd2b2b; }
+.map-wrap { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+svg.city { width: 100%; height: 100%; display: block; touch-action: none; }
+.zoom-ctl { position: absolute; right: 12px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
+.zoom-ctl button { width: 46px; min-height: 46px; padding: 0; font-size: 22px; box-shadow: 0 1px 4px rgba(23,36,47,.25); }
+.zoom-row { display: flex; gap: 6px; }
+.zoom-row button { width: 44px; min-height: 38px; padding: 0; font-size: 21px; }
+.big-map .side-pane { display: none; }
+.big-map .alert-banner { display: none; }
 
-.side-pane {
-  flex: 1; max-width: 410px; min-width: 315px; background: var(--panel);
-  border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
-}
+.side-pane { flex: 1; max-width: 400px; min-width: 310px; background: var(--bg); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
 .side-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.box { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
-.box-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.box { background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px; flex-shrink: 0; }
+.box-title { font-size: 14.5px; font-weight: 750; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.box-title span:last-child:not(:first-child):not(.tag) { font-weight: 600; font-size: 13px; color: var(--muted); }
+.box-text { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.box-text strong { color: var(--text); }
+details.box summary { font-size: 14.5px; font-weight: 750; cursor: pointer; min-height: 30px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+details.box summary::-webkit-details-marker { display: none; }
+details.box summary::after { content: 'aufklappen'; font-size: 12.5px; font-weight: 600; color: var(--cyan); }
+details.box[open] summary::after { content: 'zuklappen'; }
+.goal { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; padding: 6px 0; }
+.goal + .goal { border-top: 1px solid #dde6e9; }
+.goal .num { flex: 0 0 24px; height: 24px; border-radius: 7px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.goal .num.star { background: var(--amber); color: #2b1d00; }
+.goal.done { color: var(--muted); }
+.goal small { display: block; color: var(--muted); font-size: 13px; }
 
 .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .btn-stack { display: flex; flex-direction: column; gap: 7px; }
-
-/* HUNTER TABS & CARDS */
 .hunter-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-.htab {
-  padding: 8px 6px; min-height: 44px; flex-direction: column; gap: 2px;
-  font-size: 12px; border-radius: 9px; background: #101726;
-}
-.htab.active { border-color: var(--hunter); background: rgba(239,68,68,0.2); box-shadow: inset 0 0 0 1px var(--hunter); }
-.htab .ap-dots { font-size: 11px; color: var(--amber); font-weight: 800; }
-
+.htab { padding: 8px 4px; min-height: 48px; flex-direction: column; gap: 2px; font-size: 12.5px; background: var(--panel2); }
+.htab.active { border-color: var(--hunter); background: var(--hunter-dim); box-shadow: 0 0 0 1px var(--hunter); }
+.htab .ap-dots { font-size: 12px; color: var(--muted); font-weight: 700; }
 .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.action-card {
-  flex-direction: column; align-items: flex-start; text-align: left; padding: 9px 10px;
-  min-height: 58px; gap: 2px; position: relative;
-}
-.action-card .c-name { font-size: 13px; font-weight: 700; }
-.action-card .c-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
-.action-card.exhausted {
-  background: #0d121d; border-style: dashed; border-color: #2c384e; color: #61718a;
-}
-.action-card.exhausted .c-name { text-decoration: line-through; }
-.action-card.locked { background: #1b1021; border-color: #581c87; color: #a78bfa; opacity: 0.6; }
+.action-card { flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 9px 10px; min-height: 60px; gap: 2px; }
+.action-card .c-name { font-size: 13.5px; font-weight: 700; }
+.action-card .c-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.action-card.exhausted { border-style: dashed; }
+.action-card.locked { background: #e9e0f6; color: #4b2788; border-color: #b9a2dc; }
 
-/* LOG */
-.log-box { max-height: 165px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-.log-item { padding: 6px 8px; border-radius: 7px; background: rgba(10,14,23,0.65); border-left: 3px solid var(--border); line-height: 1.35; }
-.log-item.fug { border-left-color: var(--fugitive); }
-.log-item.hun { border-left-color: var(--hunter); }
-.log-item.sys { border-left-color: var(--amber); }
-.log-item.cyber { border-left-color: var(--purple); }
+.log-box { max-height: 230px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; font-size: 13px; margin-top: 8px; }
+.log-item { padding: 7px 9px; border-radius: 8px; background: var(--panel2); line-height: 1.4; }
+.log-item.fug { background: var(--fugitive-dim); }
+.log-item.hun { background: var(--hunter-dim); }
+.log-item.sys { background: #fdf1d0; }
+.log-item.cyber { background: #e9e0f6; }
 
-/* OVERLAYS (HANDOFF & MODAL) */
-.overlay {
-  position: fixed; inset: 0; background: rgba(5,8,14,0.97); z-index: 900;
-  display: none; flex-direction: column; align-items: center; justify-content: center;
-  padding: 24px; text-align: center;
-}
+.overlay { position: fixed; inset: 0; background: rgba(23,36,47,.55); z-index: 900; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
 .overlay.show { display: flex; }
-.overlay-card {
-  background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
-  padding: 28px 24px; max-width: 500px; width: 100%;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
-}
-.overlay-title { font-size: 26px; font-weight: 800; margin: 0 0 10px 0; }
-.overlay-sub { font-size: 15px; color: var(--muted); line-height: 1.5; margin-bottom: 22px; }
+#handoffOverlay { background: var(--bg); z-index: 950; }
+.overlay-card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 26px 24px; max-width: 500px; width: 100%; }
+.overlay-title { font-size: 25px; font-weight: 800; margin: 0 0 10px 0; line-height: 1.2; }
+.overlay-sub { font-size: 15.5px; color: var(--muted); line-height: 1.5; margin: 0 0 22px; }
+#mapOverlay { padding: 0; background: #cfe0d3; }
+#mapOverlay .map-wrap { width: 100%; }
+#mapOverlay .bar { width: 100%; background: #fff; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border-bottom: 1px solid var(--border); }
 
-/* PROMPT BAR INSIDE MAP */
-.map-prompt {
-  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-  background: rgba(15,23,42,0.94); border: 1.5px solid var(--cyan);
-  border-radius: 99px; padding: 8px 18px; font-size: 13px; font-weight: 700;
-  color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.6); z-index: 20;
-  display: none; align-items: center; gap: 10px; max-width: 92%;
-}
+.map-prompt { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: #17242f; border-radius: 14px; padding: 9px 12px 9px 16px; font-size: 14px; font-weight: 650; color: #fff; z-index: 20; display: none; align-items: center; gap: 12px; width: max-content; max-width: 94%; text-align: left; }
 .map-prompt.show { display: flex; }
+.map-prompt button { min-height: 36px; padding: 3px 12px; font-size: 13px; }
 
-/* SVG ANIMATIONS */
-@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 .node-group { cursor: pointer; }
-.node-ring { transition: all 0.15s ease; }
 .node-selectable .node-ring { animation: pulse 1.1s infinite; }
+@media (prefers-reduced-motion: reduce) { .node-selectable .node-ring { animation: none; } }
 
-/* PORTRAIT IPAD / MOBILE */
 @media (max-width: 900px) {
   .game-body { flex-direction: column; }
   .map-pane { flex: 1.15; min-height: 44%; }
   .side-pane { flex: 1; max-width: 100%; min-width: 0; border-left: none; border-top: 1px solid var(--border); }
+  .big-map .map-pane { flex: 1; }
 }
+@media (max-width: 560px) {
+  .topbar { padding: 6px 10px; } .top-group { gap: 5px; } .pill { font-size: 11.5px; padding: 4px 7px; border-width: 1px; }
+  .setup-scroll { padding: 14px; } .chip-btn { padding: 4px 8px; font-size: 12px; } .layer-toggles { gap: 4px; } .zoom-row button { width: 40px; } .chip-btn::before { width: 12px; }
+  .zoom-ctl button { width: 42px; min-height: 42px; }
+}
+.lb { paint-order: stroke; stroke: rgba(255,255,255,.82); stroke-width: 3.5px; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -215,29 +179,31 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
     <div class="brand-header">
       <div>
         <h1 class="brand-title">SHADOW GRID</h1>
-        <div class="brand-sub">Psychologisches Hidden-Movement-Brettspiel · iPad Pass &amp; Play &amp; Solo-Modus</div>
+        <div class="brand-sub">Einer flieht verdeckt durch die Stadt, drei Jäger suchen ihn. Für 1 bis 2 Spieler an einem Gerät.</div>
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="ghost-btn" onclick="openRulesModal()">Regeln &amp; Kurz-Guide</button>
+        <button class="cyan-btn" onclick="openMapPreview()">Karte ansehen</button>
+        <button class="ghost-btn" onclick="openRulesModal()">Regeln</button>
       </div>
     </div>
 
     <!-- Step 0: Mode -->
     <div class="section-card">
-      <div class="section-title">1. Spielmodus &amp; Länge</div>
+      <div class="section-title">1. Spielmodus und Länge</div>
       <div class="grid-3" id="modeCards"></div>
       <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center;">
-        <span style="font-size:13px; color:var(--muted); font-weight:600;">Hauptmissionen:</span>
-        <button id="btnM2" class="selected" onclick="setMissionCount(2)">2 Missionen (Schnell, ~15 Min)</button>
-        <button id="btnM3" onclick="setMissionCount(3)">3 Missionen (Taktisch, ~25 Min)</button>
+        <span style="font-size:14px; color:var(--muted); font-weight:600;">Der Gejagte muss schaffen:</span>
+        <button id="btnM2" class="selected" onclick="setMissionCount(2)">2 von 3 Missionen</button>
+        <button id="btnM3" onclick="setMissionCount(3)">3 von 4 Missionen</button>
       </div>
+      <p class="section-note" style="margin:12px 0 0;">Die Missionen und ihre möglichen Orte werden bei jeder Partie neu ausgelost.</p>
     </div>
 
     <!-- Step 1: Hunters -->
     <div class="section-card">
       <div class="section-title">
-        <span>2. Jäger-Kader wählen (offen — genau 3 Rollen)</span>
-        <span id="hunterPickCount" class="tag tag-danger">3 / 3 gewählt</span>
+        <span>2. Drei Jäger wählen (offen für alle)</span>
+        <span id="hunterPickCount" class="tag tag-danger">3 von 3 gewählt</span>
       </div>
       <div class="grid-3" id="hunterDraftGrid"></div>
     </div>
@@ -245,21 +211,24 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
     <!-- Step 2: Fugitive Draft (can be hidden in 2P) -->
     <div class="section-card" id="fugDraftSection">
       <div class="section-title">
-        <span>3. Profil des Gejagten (im 2P-Modus geheim!)</span>
-        <span id="fugPickCount" class="tag tag-local">2 Skills + 1 Sondermission</span>
+        <span>3. Skills des Gejagten (geheim)</span>
+        <span id="fugPickCount" class="tag tag-local">2 Skills</span>
       </div>
       <div id="fugDraftCover" style="display:none; text-align:center; padding:18px 10px;">
         <p style="color:var(--muted); margin:0 0 14px 0; font-size:14px;">
-          Das Jäger-Team steht fest. Bitte übergib das iPad jetzt an den <strong>Gejagten</strong>, damit er seine Skills geheim kontern kann!
+          Wenn die Jäger feststehen, gib das Gerät an den <strong>Gejagten</strong>. Er wählt seine Skills geheim.
         </p>
-        <button class="primary" onclick="revealFugitiveDraft()">Ich bin der Gejagte — Geheimen Draft öffnen</button>
+        <button class="primary" onclick="revealFugitiveDraft()">Ich bin der Gejagte, Skills zeigen</button>
       </div>
       <div id="fugDraftContent">
-        <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:700;">SKILLS (Wähle genau 2):</div>
         <div class="grid-3" id="fugSkillGrid"></div>
-        <div style="font-size:12.5px; color:var(--muted); margin:14px 0 8px 0; font-weight:700;">TAKTIKEINSATZ / SONDERMISSION (Wähle 1):</div>
-        <div class="grid-3" id="fugSpecialGrid"></div>
       </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">Bonusziele auf der Karte <span class="tag tag-warn">freiwillig</span></div>
+      <p class="section-note">Alle drei liegen in jeder Partie bereit. Der Gejagte entscheidet im Spiel, ob und wann er sie nutzt. Für den Sieg braucht er sie nicht. Jedes geht einmal und kostet +1 Alarm.</p>
+      <div class="grid-3" id="bonusGrid"></div>
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:10px; padding-bottom:24px;">
@@ -273,36 +242,42 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
   <div class="topbar">
     <div class="top-group">
       <span id="turnBadge" class="pill fug">Runde 1 · Gejagter</span>
-      <span id="missionBadge" class="pill">Missionen: 0 / 2</span>
-      <span id="alarmBadge" class="pill alarm1" onclick="openAlarmInfo()" style="cursor:pointer;">Alarm: 0/12 (Stufe 1)</span>
+      <span id="missionBadge" class="pill">Missionen 0 von 2</span>
+      <span id="alarmBadge" class="pill alarm1" onclick="openAlarmInfo()" style="cursor:pointer;">Alarm 0 von 12</span>
     </div>
     <div class="top-group">
       <span id="statusPills" style="display:flex; gap:6px; flex-wrap:wrap;"></span>
-      <button class="ghost-btn" style="min-height:34px; padding:5px 10px; font-size:12px;" onclick="openRulesModal()">Hilfe</button>
-      <button class="ghost-btn" style="min-height:34px; padding:5px 10px; font-size:12px;" onclick="confirmRestart()">Menü</button>
+      <button id="btnBigMap" class="cyan-btn" onclick="toggleBigMap()">Karte groß</button>
+      <button class="ghost-btn" onclick="openRulesModal()">Regeln</button>
+      <button class="ghost-btn" onclick="confirmRestart()">Menü</button>
     </div>
   </div>
 
-  <div id="hqBanner" class="alert-banner">⚠️ HQ-BLACKOUT AKTIV — REDEVERBOT AM TISCH! Nur benachbarte Figuren dürfen flüstern. HQ-Skills offline!</div>
-  <div id="scandalBanner" class="alert-banner scandal">📰 POLIZEIGEWALT-SKANDAL — Vertrauenskrise aktiv! Keine Zeugen-Notrufe &amp; normale Befragungen blockiert.</div>
-  <div id="blackoutBanner" class="alert-banner blackout">⚡ UMSPANNWERK-BLACKOUT — Komplettes U-Bahn-Netz lahmgelegt!</div>
+  <div id="hqBanner" class="alert-banner">HQ gehackt: Redeverbot am Tisch, nur benachbarte Figuren dürfen flüstern. HQ Skills sind aus.</div>
+  <div id="scandalBanner" class="alert-banner scandal">Skandal: Zeugen melden sich nicht bei der Polizei. Nur der Charmeur bekommt noch Antworten.</div>
+  <div id="blackoutBanner" class="alert-banner blackout">Stromausfall: Keine U-Bahn, keine Ortung im Süden der Stadt.</div>
+  <div id="escapeBanner" class="alert-banner escape">Fluchtversuch! Die Jäger haben genau diese eine Runde, um ihn zu stoppen.</div>
 
   <div class="game-body">
     <!-- MAP -->
     <div class="map-pane">
       <div class="map-toolbar">
         <div class="layer-toggles">
-          <button id="togMetro" class="chip-btn on" onclick="toggleLayer('metro')">━━ U-Bahn</button>
-          <button id="togRoof" class="chip-btn on" onclick="toggleLayer('rooftop')">┄┄ Dächer</button>
-          <button id="togBreach" class="chip-btn on" onclick="toggleLayer('breach')">••• Spreng-Tunnel</button>
+          <button id="togMetro" class="chip-btn on" onclick="toggleLayer('metro')">U-Bahn</button>
+          <button id="togRoof" class="chip-btn on" onclick="toggleLayer('rooftop')">Dächer</button>
+          <button id="togBreach" class="chip-btn on" onclick="toggleLayer('breach')">Tunnel</button>
         </div>
-        <div id="mapLegend" style="font-size:11.5px; color:var(--muted);">Tippe auf hervorgehobene Knoten</div>
+        <div class="zoom-row">
+          <button aria-label="Karte vergrößern" onclick="views.cityMap.zoom(1.4)">+</button>
+          <button aria-label="Karte verkleinern" onclick="views.cityMap.zoom(1/1.4)">−</button>
+        </div>
       </div>
       <div class="map-wrap">
-        <svg id="cityMap" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="cityMap" class="city" viewBox="18 18 964 632" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stadtplan"></svg>
+
         <div id="mapPrompt" class="map-prompt">
           <span id="mapPromptText">Wähle ein Ziel auf der Karte</span>
-          <button class="ghost-btn" style="min-height:28px; padding:3px 10px; font-size:12px; color:#fff;" onclick="cancelTargetMode()">Abbrechen</button>
+          <button class="ghost-btn" id="btnCancelTarget" onclick="cancelTargetMode()">Abbrechen</button>
         </div>
       </div>
     </div>
@@ -314,13 +289,21 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
   </div>
 </div>
 
+<!-- ==================== KARTE IM STARTBILDSCHIRM ==================== -->
+<div id="mapOverlay" class="overlay">
+  <div class="bar"><div><strong>Stadtplan</strong><div style="font-size:13px; color:var(--muted);">Mit zwei Fingern zoomen, mit einem verschieben. Die Missionsorte werden erst beim Start ausgelost.</div></div>
+    <button class="primary" onclick="closeMapPreview()">Schließen</button></div>
+  <div class="map-wrap"><svg id="previewMap" class="city" viewBox="18 18 964 632" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stadtplan"></svg>
+    <div class="zoom-ctl"><button aria-label="Karte vergrößern" onclick="views.previewMap.zoom(1.4)">+</button><button aria-label="Karte verkleinern" onclick="views.previewMap.zoom(1/1.4)">−</button></div></div>
+</div>
+
 <!-- ==================== PRIVACY HANDOFF OVERLAY ==================== -->
 <div id="handoffOverlay" class="overlay">
   <div class="overlay-card">
     <div id="handoffTag" class="tag tag-local" style="margin-bottom:12px; display:inline-block;">SICHTSCHUTZ</div>
     <h2 id="handoffTitle" class="overlay-title">Gerät übergeben</h2>
-    <p id="handoffSub" class="overlay-sub">Bitte reiche das iPad weiter, ohne auf den Bildschirm zu schauen.</p>
-    <button id="handoffBtn" class="primary" style="width:100%; font-size:16px; padding:14px;" onclick="confirmHandoff()">Ich bin bereit — Ansicht zeigen</button>
+    <p id="handoffSub" class="overlay-sub">Bitte gib das Gerät weiter.</p>
+    <button id="handoffBtn" class="primary" style="width:100%; font-size:16px; padding:14px;" onclick="confirmHandoff()">Ich bin bereit</button>
   </div>
 </div>
 
@@ -329,7 +312,7 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
   <div class="overlay-card" style="max-width:580px; text-align:left; max-height:88vh; overflow-y:auto;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h2 id="modalTitle" class="overlay-title" style="font-size:21px; margin:0;">Info</h2>
-      <button class="ghost-btn" style="min-height:34px; padding:4px 10px;" onclick="closeModal()">✕</button>
+      <button class="ghost-btn" aria-label="Schließen" onclick="closeModal()">✕</button>
     </div>
     <div id="modalBody" style="font-size:13.5px; color:var(--text); line-height:1.55;"></div>
     <div id="modalFooter" style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;"></div>
@@ -341,54 +324,64 @@ svg#cityMap { width: 100%; height: 100%; max-height: 100%; display: block; }
 // DATA DEFINITIONS: 31-NODE CITY TOPOLOGY & ROLE BALANCING
 // ============================================================
 const DISTRICTS = {
-  altstadt: { name: 'Altstadt', zone: 'Nord', risk: 2, riskLabel: 'Mittel (2/6)', x: 35, y: 32, w: 295, h: 215, fill: 'rgba(245,158,11,0.06)', stroke: 'rgba(245,158,11,0.28)' },
-  zentrum:  { name: 'Zentrum', zone: 'Nord', risk: 4, riskLabel: 'Hoch (4/6)', x: 342, y: 32, w: 340, h: 215, fill: 'rgba(56,189,248,0.07)', stroke: 'rgba(56,189,248,0.32)' },
-  hq:       { name: 'HQ-Sektor', zone: 'Nord', risk: 4, riskLabel: 'Sicherheitszone', x: 694, y: 32, w: 271, h: 215, fill: 'rgba(168,85,247,0.08)', stroke: 'rgba(168,85,247,0.35)' },
-  fluss:    { name: 'Fluss & Brücken', zone: 'Achse', risk: 2, riskLabel: 'Engpass', x: 35, y: 260, w: 930, h: 66, fill: 'rgba(14,116,144,0.22)', stroke: 'rgba(56,189,248,0.4)' },
-  industrie:{ name: 'Industriegebiet', zone: 'Süd', risk: 1, riskLabel: 'Niedrig (1/6)', x: 35, y: 338, w: 435, h: 178, fill: 'rgba(234,88,12,0.06)', stroke: 'rgba(234,88,12,0.28)' },
-  wohnen:   { name: 'Wohngebiet', zone: 'Süd', risk: 2, riskLabel: 'Mittel (2/6)', x: 482, y: 338, w: 483, h: 178, fill: 'rgba(16,185,129,0.06)', stroke: 'rgba(16,185,129,0.28)' },
-  hafen:    { name: 'Hafen & Kai', zone: 'Süd', risk: 1, riskLabel: 'Niedrig (1/6 · Wasser)', x: 130, y: 528, w: 740, h: 108, fill: 'rgba(59,130,246,0.08)', stroke: 'rgba(59,130,246,0.32)' }
+  altstadt: { name: 'Altstadt', zone: 'Nord', risk: 2, x: 35, y: 32, w: 295, h: 215, fill: '#f5e2b4', ink: '#5e3f00' },
+  zentrum:  { name: 'Zentrum', zone: 'Nord', risk: 4, x: 342, y: 32, w: 340, h: 215, fill: '#f9d8cb', ink: '#7a2414' },
+  hq:       { name: 'HQ Sektor', zone: 'Nord', risk: 4, x: 694, y: 32, w: 271, h: 215, fill: '#e0d6f2', ink: '#43217a' },
+  fluss:    { name: 'Fluss', zone: 'Fluss', risk: 2, x: 35, y: 260, w: 930, h: 66, fill: '#8fcbe6', ink: '#0b3f5c' },
+  industrie:{ name: 'Industriegebiet', zone: 'Süd', risk: 1, x: 35, y: 338, w: 435, h: 178, fill: '#dde2e4', ink: '#33424c' },
+  wohnen:   { name: 'Wohngebiet', zone: 'Süd', risk: 2, x: 482, y: 338, w: 483, h: 178, fill: '#cfe8c6', ink: '#1f5220' },
+  hafen:    { name: 'Hafen', zone: 'Süd', risk: 1, x: 130, y: 528, w: 740, h: 108, fill: '#b5dcef', ink: '#0b3f5c' }
 };
+
+// Aus diesem Vorrat lost das Spiel die Hauptmissionen aus
+const MISSION_POOL = [
+  { id:'geld', name:'Geldübergabe' }, { id:'kurier', name:'Kurier treffen' }, { id:'akte', name:'Akte stehlen' },
+  { id:'daten', name:'Datenträger kopieren' }, { id:'pass', name:'Falschen Pass abholen' }, { id:'wanze', name:'Wanze anbringen' },
+  { id:'fach', name:'Schließfach leeren' }, { id:'ware', name:'Ware tauschen' }, { id:'kamera', name:'Kamera ausschalten' },
+  { id:'funk', name:'Funkgerät verstecken' }
+];
+const PLACES_PER_MISSION = 3;
+const START_DISTANCE = 2;
 
 const NODES = [
   // Altstadt
-  { id:'A1', label:'Gassen-Tor', d:'altstadt', x:95, y:92 },
+  { id:'A1', label:'Gassentor', d:'altstadt', x:95, y:92 },
   { id:'A2', label:'Antiquariat', d:'altstadt', x:225, y:80 },
-  { id:'A3', label:'Kneipenviertel', d:'altstadt', x:110, y:195 },
-  { id:'A4', label:'Altstadt-Markt', d:'altstadt', x:265, y:185, metro:true },
+  { id:'A3', label:'Kneipen', d:'altstadt', x:110, y:195 },
+  { id:'A4', label:'Markt', d:'altstadt', x:265, y:185, metro:true },
   // Zentrum
-  { id:'Z1', label:'Museum', d:'zentrum', x:415, y:82, mission:'M1', icon:'🏛️' },
-  { id:'Z2', label:'Medienhaus', d:'zentrum', x:565, y:80, special:'scandal', icon:'📰' },
+  { id:'Z1', label:'Museum', d:'zentrum', x:415, y:82 },
+  { id:'Z2', label:'Medienhaus', d:'zentrum', x:565, y:80 },
   { id:'Z3', label:'Zentralplatz', d:'zentrum', x:400, y:185, metro:true },
   { id:'Z4', label:'Boulevard', d:'zentrum', x:520, y:185 },
   { id:'Z5', label:'Bankenviertel', d:'zentrum', x:635, y:175 },
   // HQ-Sektor
-  { id:'H1', label:'Nord-Wache', d:'hq', x:770, y:82 },
-  { id:'H2', label:'Jäger-HQ', d:'hq', x:900, y:108, metro:true, hq:true, icon:'🛡️' },
-  { id:'H3', label:'Glasfaser-Knoten', d:'hq', x:755, y:195, special:'hq_hack', icon:'💻' },
-  { id:'H4', label:'Einsatz-Ring', d:'hq', x:890, y:205 },
+  { id:'H1', label:'Nordwache', d:'hq', x:770, y:82 },
+  { id:'H2', label:'Jäger HQ', d:'hq', x:900, y:108, metro:true, hq:true },
+  { id:'H3', label:'Glasfaser', d:'hq', x:755, y:195 },
+  { id:'H4', label:'Einsatzring', d:'hq', x:890, y:205 },
   // Fluss & Brücken
   { id:'F1', label:'Westbrücke', d:'fluss', x:195, y:293, bridge:true },
   { id:'F2', label:'Zentralbrücke', d:'fluss', x:505, y:293, bridge:true },
   { id:'F3', label:'Ostbrücke', d:'fluss', x:815, y:293, bridge:true },
   // Industriegebiet
-  { id:'I1', label:'Umspannwerk', d:'industrie', x:95, y:388, special:'blackout', icon:'⚡' },
+  { id:'I1', label:'Umspannwerk', d:'industrie', x:95, y:388 },
   { id:'I2', label:'Güterbahnhof', d:'industrie', x:230, y:392, metro:true },
   { id:'I3', label:'Werkshallen', d:'industrie', x:385, y:388 },
-  { id:'I4', label:'Zoll-Lager', d:'industrie', x:145, y:478, mission:'M2', icon:'📦' },
+  { id:'I4', label:'Zolllager', d:'industrie', x:145, y:478 },
   { id:'I5', label:'Schrottplatz', d:'industrie', x:345, y:478 },
   // Wohngebiet
-  { id:'W1', label:'Kiez-Meile', d:'wohnen', x:545, y:388 },
-  { id:'W2', label:'Süd-Station', d:'wohnen', x:695, y:392, metro:true },
-  { id:'W3', label:'Siedlung-Ost', d:'wohnen', x:860, y:388 },
+  { id:'W1', label:'Kiezmeile', d:'wohnen', x:545, y:388 },
+  { id:'W2', label:'Südstation', d:'wohnen', x:695, y:392, metro:true },
+  { id:'W3', label:'Siedlung', d:'wohnen', x:860, y:388 },
   { id:'W4', label:'Nebenwache', d:'wohnen', x:590, y:478 },
   { id:'W5', label:'Stadtpark', d:'wohnen', x:775, y:478 },
-  { id:'W6', label:'Vorstadt-Rand', d:'wohnen', x:915, y:475 },
+  { id:'W6', label:'Vorstadt', d:'wohnen', x:915, y:475 },
   // Hafen & Kai
-  { id:'P1', label:'West-Kai', d:'hafen', x:225, y:582, water:true },
-  { id:'P2', label:'Container-Terminal', d:'hafen', x:425, y:585, mission:'M3', water:true, icon:'🚢' },
-  { id:'P3', label:'Schmuggel-Docks', d:'hafen', x:625, y:582, water:true },
-  { id:'P4', label:'Ost-Pier', d:'hafen', x:800, y:582, water:true }
+  { id:'P1', label:'Westkai', d:'hafen', x:225, y:582, water:true },
+  { id:'P2', label:'Terminal', d:'hafen', x:425, y:585, water:true },
+  { id:'P3', label:'Docks', d:'hafen', x:625, y:582, water:true },
+  { id:'P4', label:'Ostpier', d:'hafen', x:800, y:582, water:true }
 ];
 
 const BASE_EDGES = [
@@ -428,52 +421,47 @@ const BASE_EDGES = [
 ];
 
 const HUNTERS_DEF = {
-  cyber:     { id:'cyber', name:'Cyber-Ermittler', type:'hq', icon:'📡', short:'Honeypot & GPS-Peilung',
-               desc:'Legt verdeckte Honeypots in Vierteln, enttarnt KI-Demos & Deepfake-Skandale und erhält stille Peilung bei Hacks.',
-               skillLabel:'Honeypot / Enttarnen' },
-  commander: { id:'commander', name:'Einsatzleiter', type:'hq', icon:'🚧', short:'Barrikaden & Lockdown',
-               desc:'Setzt mobile Barrikaden auf Straßen/Brücken. Spezial: Bei jeder Sprengung sofort 1 Gratis-Lockdown auf eine andere Route!',
-               skillLabel:'Barrikade setzen' },
-  profiler:  { id:'profiler', name:'Profiler', type:'hq', icon:'🧠', short:'Skill-Scan & Anti-Tarnung',
-               desc:'Deckt geheim gewählte Skills des Gejagten auf und enttarnt das Chamäleon bei Kontakt sofort.',
-               skillLabel:'Täter-Profil scannen' },
-  k9:        { id:'k9', name:'Hundeführer K9', type:'local', icon:'🐕', short:'Witterung (3 Runden)',
-               desc:'Immun gegen HQ-Hack & Skandal! Riecht Spuren der letzten 3 Runden im Umkreis + Richtung. Bricht bei Dach/Wasser/Rauch.',
-               skillLabel:'Witterung aufnehmen' },
-  charmer:   { id:'charmer', name:'Charmeur', type:'local', icon:'🎭', short:'Gespräch & Anti-Boykott',
-               desc:'Erhält trotz Polizeigewalt-Skandal Antworten, durchschaut Mafia-Omertà und erfährt Tempo & Distanz des Gejagten.',
-               skillLabel:'Zeugen befragen' },
-  forensic:  { id:'forensic', name:'Tatort-Forensiker', type:'local', icon:'🔬', short:'Ausweg-Check & Spuren',
-               desc:'Immun gegen HQ-Hack! Prüft verdeckte Marker sicher (Echt vs. Bluff) und erkennt Mikrospuren im Umkreis.',
-               skillLabel:'Spurensicherung' }
+  cyber:     { id:'cyber', name:'Cyber-Ermittler', type:'hq', icon:'📡',
+               desc:'Legt stille Fallen (Honeypots) in ganze Viertel. Nutzt der Gejagte dort U-Bahn oder Technik, siehst Du seinen Punkt. Löst auch falsche Menschenmengen auf und beendet den Skandal.', skillLabel:'Honeypot' },
+  commander: { id:'commander', name:'Einsatzleiter', type:'hq', icon:'🚧',
+               desc:'Sperrt Straßen und Brücken mit 3 Barrikaden. Nach jeder Sprengung darf er sofort eine Straße kostenlos sperren.', skillLabel:'Barrikade setzen' },
+  profiler:  { id:'profiler', name:'Profiler', type:'hq', icon:'🧠',
+               desc:'Deckt die Skills des Gejagten auf. Kennt er beide, erfährt er, welcher Mission der Gejagte gerade am nächsten ist. Das Chamäleon täuscht ihn nicht.', skillLabel:'Profil erstellen' },
+  k9:        { id:'k9', name:'Hundeführer', type:'local', icon:'🐕',
+               desc:'Riecht Spuren der letzten 3 Runden auf seinem Feld und den Nachbarfeldern. Dächer, Wasser, Rauch und Menschenmengen stören die Spur.', skillLabel:'Spur suchen' },
+  charmer:   { id:'charmer', name:'Charmeur', type:'local', icon:'🎭',
+               desc:'Befragt Zeugen und erfährt, wie weit der Gejagte weg ist und ob er es eilig hatte. Klappt auch beim Skandal, aber nicht in Industrie und Hafen.', skillLabel:'Zeugen befragen' },
+  forensic:  { id:'forensic', name:'Forensiker', type:'local', icon:'🔬',
+               desc:'Prüft alle Marker auf seinem Feld und den Nachbarfeldern auf einmal. Liegt dort keiner, findet er die letzte Spur im Umkreis.', skillLabel:'Spuren sichern' }
 };
 
 const FUG_SKILLS_DEF = {
-  ghost:     { id:'ghost', name:'Technik (Ghost)', icon:'💻',
-               desc:'KI-Influencer-Demo (verstopft Knoten 2 Runden als Bluff) + Burner-Reset (löscht digitalen Fußabdruck & stille Peilung).' },
+  ghost:     { id:'ghost', name:'Technik', icon:'💻',
+               desc:'2 falsche Menschenmengen: Jäger kommen im Eilmarsch nicht hindurch, der Hund riecht dort nichts. Dazu Handy vernichten: löscht Deine Datenspur und die Ortung.' },
   demo:      { id:'demo', name:'Sprengmeister', icon:'💥',
-               desc:'3 Ladungen: Sprengt Durchbrüche (inkl. Spreng-Schwung: +1 Feld weiter!), kappt Brücken oder zündet Rauch (K9 blind). Laut!' },
+               desc:'3 Ladungen: Tunnel aufsprengen, Brücke zerstören oder Rauch gegen den Hund. Nach einer Sprengung ziehst Du sofort 1 Feld weiter. Sprengungen hört jeder.' },
   climber:   { id:'climber', name:'Fassadenkletterer', icon:'🧗',
-               desc:'Nutzt gestrichelte Dachrouten über Barrikaden hinweg & bricht K9-Witterung. Löst Viertel-Zeugen-Check aus!' },
-  mafia:     { id:'mafia', name:'Mafia / Syndikat', icon:'🕶️',
-               desc:'Omertà (Zeugen in Wohngebiet/Altstadt/Hafen belügen normale Jäger) + 2× Schmiergeld (öffnet Barrikade lautlos).' },
+               desc:'Nutzt die gestrichelten Wege über die Dächer, auch an Barrikaden vorbei. Der Hund verliert die Spur, aber Zeugen können Dich sehen.' },
+  mafia:     { id:'mafia', name:'Mafia', icon:'🕶️',
+               desc:'In Altstadt, Wohngebiet und Hafen schweigen die Leute: Das Risiko durch Zeugen sinkt dort um 2. Dazu 2 mal Schmiergeld, um eine Barrikade zu öffnen.' },
   chameleon: { id:'chameleon', name:'Chamäleon', icon:'🦎',
-               desc:'In Plain Sight: Solange du nur schleichst (1 Feld, nicht laut), wirst du auf Jäger-Feldern (außer Profiler) nicht gefasst!' }
+               desc:'Solange Du nur schleichst, erkennt Dich kein Jäger, auch wenn er Dein Feld durchsucht. Ausnahme ist der Profiler.' }
 };
 
+// Freiwillige Bonusziele: liegen in jeder Partie auf der Karte, jedes geht einmal
 const SPECIALS_DEF = {
-  hq_hack:  { id:'hq_hack', name:'HQ-Security-Hack', node:'H3', icon:'💻',
-              desc:'Am Glasfaser-Knoten (H3): 3 Runden HQ-Blackout! Alle HQ-Skills tot, Tisch-Redeverbot & keine Zeugen-Notrufe. Reboot im HQ kostet 2 AP.' },
-  scandal:  { id:'scandal', name:'Polizeigewalt-Skandal', node:'Z2', icon:'📰',
-              desc:'Am Medienhaus (Z2): 3 Runden Vertrauenskrise! Keine Zeugen-Notrufe, 1 Barrikade fällt weg, normale Befragung blockiert (außer Charmeur).' },
-  blackout: { id:'blackout', name:'Umspannwerk-Sabotage', node:'I1', icon:'⚡',
-              desc:'Am Umspannwerk (I1): 3 Runden Sektor-Blackout! Komplettes U-Bahn-Netz fällt aus; digitale Scans im Südufer blind.' }
+  hq_hack:  { id:'hq_hack', name:'HQ hacken', node:'H3', icon:'💻',
+              desc:'3 Runden lang fallen alle HQ Skills aus, am Tisch gilt Redeverbot und Zeugen erreichen niemanden. Die Jäger können das HQ für 2 AP neu starten.' },
+  scandal:  { id:'scandal', name:'Skandal auslösen', node:'Z2', icon:'📰',
+              desc:'3 Runden lang melden Zeugen nichts mehr an die Polizei. Außerdem verschwindet sofort eine Barrikade.' },
+  blackout: { id:'blackout', name:'Strom abschalten', node:'I1', icon:'⚡',
+              desc:'3 Runden lang fährt keine U-Bahn. Honeypots und Ortung funktionieren im Süden der Stadt nicht.' }
 };
 
 const MODES_DEF = [
-  { id:'2p', name:'2 Spieler (Pass & Play)', desc:'Spieler 1 = Gejagter · Spieler 2 = 3er Jäger-Team. Mit automatischem Sichtschutz-Übergabebildschirm fürs iPad.' },
-  { id:'solo_fug', name:'Solo: Als Gejagter', desc:'Du spielst den Gejagten geheim gegen ein taktisches 3er Jäger-Bot-Team.' },
-  { id:'solo_hun', name:'Solo: Als Jäger-Team', desc:'Du kommandierst alle 3 Jäger gegen einen KI-Gejagten mit echten Missionen, Auswegen und Bluffs.' }
+  { id:'2p', name:'2 Spieler', desc:'Einer ist der Gejagte, einer führt die drei Jäger. Ihr gebt das Gerät nach jedem Zug weiter, ein Sichtschutz verdeckt alles Geheime.' },
+  { id:'solo_fug', name:'Allein als Gejagter', desc:'Du fliehst, der Computer führt die drei Jäger.' },
+  { id:'solo_hun', name:'Allein als Jäger', desc:'Du führst alle drei Jäger, der Computer flieht vor Dir.' }
 ];
 
 // ============================================================
@@ -484,8 +472,7 @@ let setup = {
   missionCount: 2,
   hunters: ['cyber', 'commander', 'k9'],
   fugSkills: ['ghost', 'demo'],
-  fugSpecial: 'hq_hack',
-  fugDraftUnlocked: true
+  fugDraftUnlocked: false
 };
 
 let G = null; // Active game state
@@ -506,6 +493,8 @@ function initSetup() {
   renderHunterDraft();
   renderFugDraft();
   updateFugCover();
+  document.getElementById('bonusGrid').innerHTML = Object.values(SPECIALS_DEF).map(b => `
+    <div class="pick-card plain"><div class="pick-head"><span>${b.icon} ${b.name}</span><span class="tag tag-warn">${b.node} ${nodeMap[b.node].label}</span></div><div class="pick-desc">${b.desc}</div></div>`).join('');
 }
 
 function renderModes() {
@@ -539,13 +528,13 @@ function renderHunterDraft() {
       <div class="pick-card ${picked?'picked-hun':''}" onclick="toggleHunterPick('${h.id}')">
         <div class="pick-head">
           <span>${h.icon} ${h.name}</span>
-          <span class="tag ${h.type==='hq'?'tag-hq':'tag-local'}">${h.type==='hq'?'HQ-Skill':'Lokal'}</span>
+          <span class="tag ${h.type==='hq'?'tag-hq':'tag-local'}">${h.type==='hq'?'braucht HQ':'unabhängig'}</span>
         </div>
         <div class="pick-desc">${h.desc}</div>
       </div>
     `;
   }).join('');
-  document.getElementById('hunterPickCount').textContent = `${setup.hunters.length} / 3 gewählt`;
+  document.getElementById('hunterPickCount').textContent = `${setup.hunters.length} von 3 gewählt`;
   updateStartButton();
 }
 
@@ -568,18 +557,7 @@ function renderFugDraft() {
     `;
   }).join('');
 
-  const spEl = document.getElementById('fugSpecialGrid');
-  spEl.innerHTML = Object.values(SPECIALS_DEF).map(sp => {
-    const picked = setup.fugSpecial === sp.id;
-    return `
-      <div class="pick-card ${picked?'picked-fug':''}" onclick="selectFugSpecial('${sp.id}')">
-        <div class="pick-head"><span>${sp.icon} ${sp.name}</span><span class="tag tag-warn">Ort: ${sp.node}</span></div>
-        <div class="pick-desc">${sp.desc}</div>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('fugPickCount').textContent = `${setup.fugSkills.length}/2 Skills · 1 Sondermission`;
+  document.getElementById('fugPickCount').textContent = `${setup.fugSkills.length} von 2 Skills`;
   updateStartButton();
 }
 
@@ -587,11 +565,6 @@ function toggleFugSkill(id) {
   const idx = setup.fugSkills.indexOf(id);
   if (idx >= 0) setup.fugSkills.splice(idx, 1);
   else if (setup.fugSkills.length < 2) setup.fugSkills.push(id);
-  renderFugDraft();
-}
-
-function selectFugSpecial(id) {
-  setup.fugSpecial = id;
   renderFugDraft();
 }
 
@@ -620,7 +593,7 @@ function revealFugitiveDraft() {
 
 function updateStartButton() {
   const okHun = setup.hunters.length === 3;
-  const okFug = setup.mode === 'solo_hun' || (setup.fugSkills.length === 2 && setup.fugSpecial && setup.fugDraftUnlocked);
+  const okFug = setup.mode === 'solo_hun' || (setup.fugSkills.length === 2 && setup.fugDraftUnlocked);
   document.getElementById('btnStartGame').disabled = !(okHun && okFug);
 }
 
@@ -630,20 +603,9 @@ function updateStartButton() {
 function startGame() {
   // If solo_hun, randomize fugitive build secretly!
   let fSkills = [...setup.fugSkills];
-  let fSpecial = setup.fugSpecial;
   if (setup.mode === 'solo_hun') {
     const allS = Object.keys(FUG_SKILLS_DEF).sort(() => Math.random()-0.5);
     fSkills = allS.slice(0, 2);
-    const allSp = Object.keys(SPECIALS_DEF);
-    fSpecial = allSp[Math.floor(Math.random()*allSp.length)];
-  }
-
-  const missions = [
-    { id:'M1', node:'Z1', name:'Museum (Kunstraub)', done:false },
-    { id:'M2', node:'I4', name:'Zoll-Lager (Prototyp)', done:false }
-  ];
-  if (setup.missionCount === 3) {
-    missions.push({ id:'M3', node:'P2', name:'Container-Terminal (Kurier)', done:false });
   }
 
   // Pick a random south starting node for fugitive
@@ -688,7 +650,12 @@ function startGame() {
 
     // Map entities
     edges,
-    missions,
+    missions: [],            // ausgeloste Hauptmissionen: { name, places:[3 Punkte], done, doneAt, closed }
+    need: setup.missionCount, // so viele davon muss er schaffen
+    bonusDone: [],
+    escaping: null,          // Punkt des laufenden Fluchtversuchs
+    publicHints: [],         // was alle am Tisch mitbekommen haben (für die Bots)
+    belief: {},
     markers: [],   // { id, node, kind: 'exit'|'bluff', revealed:false, burned:false }
     demos: [],     // { node, ttl }
     smoke: [],     // { node, ttl }
@@ -700,8 +667,6 @@ function startGame() {
     fug: {
       node: startNode,
       skills: fSkills,
-      special: fSpecial,
-      specialDone: false,
       footprint: 0,
       gpsTracked: false,
       lastGpsNode: null,
@@ -725,11 +690,14 @@ function startGame() {
     logs: []
   };
 
-  addLog('sys', 'Spiel gestartet! Alle Jäger stehen im Jäger-HQ (H2). Der Gejagte bewegt sich im Verborgenen.', 'all');
-  addLog('fug', `Dein geheimer Startpunkt: ${nodeMap[startNode].label} (${startNode}).`, 'fug');
+  G.missions = drawMissions(G.need + 1, startNode);
+  startPool.forEach(n => G.belief[n] = 1 / startPool.length);
+  addLog('sys', `Los geht es! Die Jäger starten im HQ (H2), der Gejagte irgendwo im Süden. Er muss ${G.need} von ${G.missions.length} Missionen schaffen.`, 'all');
+  addLog('fug', `Du startest bei ${placeName(startNode)}.`, 'fug');
 
   document.getElementById('setupScreen').classList.remove('active');
   document.getElementById('gameScreen').classList.add('active');
+  toggleBigMap(false);
 
   if (G.mode === 'solo_hun') {
     // AI takes Fugitive turn 1 immediately
@@ -743,6 +711,37 @@ function startGame() {
     renderAll();
   }
 }
+
+// ============================================================
+// HAUPTMISSIONEN AUSLOSEN
+// ============================================================
+function drawMissions(count, startNode) {
+  const shuffle = a => { a = [...a]; for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+  const bonusNodes = Object.values(SPECIALS_DEF).map(b => b.node);
+  // Nicht direkt neben dem Start, nicht im HQ, nicht auf Brücken oder Bonuszielen
+  const usable = NODES.filter(n => n.d !== 'hq' && !n.bridge && !bonusNodes.includes(n.id) && n.id !== startNode).map(n => n.id);
+  let free = usable.filter(n => shortestDistance(n, startNode) >= START_DISTANCE);
+  if (free.length < count * PLACES_PER_MISSION + 2) free = usable;
+  const types = shuffle(MISSION_POOL).slice(0, count);
+  // Die Orte einer Mission liegen auseinander, damit ein Jäger nicht zwei davon bewachen kann
+  for (let minDist = 3; ; minDist = Math.max(0, minDist - 1)) {
+    for (let t = 0; t < 300; t++) {
+      const pool = shuffle(free), res = [];
+      for (const type of types) {
+        const places = [];
+        for (const n of pool) if (places.length < PLACES_PER_MISSION && !res.some(r => r.places.includes(n)) && places.every(p => shortestDistance(p, n) >= minDist)) places.push(n);
+        if (places.length < PLACES_PER_MISSION) break;
+        res.push({ id: type.id, name: type.name, places: places.sort(), done: false, doneAt: null, closed: false });
+      }
+      if (res.length === count) return res;
+    }
+  }
+}
+const doneMissions = () => G.missions.filter(m => m.done).length;
+const allMissionsDone = () => doneMissions() >= G.need;
+const missionAt = n => G.missions.find(m => !m.done && !m.closed && m.places.includes(n));
+const bonusAt = n => Object.values(SPECIALS_DEF).find(b => b.node === n && !G.bonusDone.includes(b.id));
+const placeName = n => `${n} ${nodeMap[n].label}`;
 
 // ============================================================
 // ALARM & RULES HELPERS
@@ -763,14 +762,14 @@ function addAlarm(amount, isNoise = false) {
   G.alarm = Math.min(12, G.alarm + amount);
   const newStage = getAlarmStage();
   if (newStage > prevStage) {
-    addLog('sys', `🚨 ALARMSTUFE ${newStage} ERREICHT!`, 'all');
+    addLog('sys', `🚨 Alarmstufe ${newStage} erreicht!`, 'all');
     if (newStage === 2) {
       const cmd = G.hunters.find(h => h.id === 'commander');
-      if (cmd) { cmd.barricadesLeft++; addLog('hun', 'Einsatzleiter erhält +1 zusätzliche Barrikade!', 'all'); }
+      if (cmd) { cmd.barricadesLeft++; addLog('hun', 'Der Einsatzleiter bekommt eine Barrikade dazu.', 'all'); }
     } else if (newStage === 3) {
-      addLog('sys', 'Großfahndung: Jeder Jäger darf 1× pro Zug kostenlos 1 erschöpfte Karte aktivieren!', 'all');
+      addLog('sys', 'Großfahndung: Jeder Jäger darf pro Runde eine Karte gratis erneuern.', 'all');
     } else if (newStage === 4) {
-      addLog('sys', 'TOTALER LOCKDOWN: Jäger haben jetzt 3 AP pro Zug! U-Bahn für den Gejagten gesperrt!', 'all');
+      addLog('sys', 'Höchste Stufe: Die Jäger haben jetzt 3 AP. Der Gejagte darf nicht mehr U-Bahn fahren.', 'all');
     }
   }
 }
@@ -860,12 +859,12 @@ function startFugMove(mode) {
   if (G.phase !== 'fugitive' || G.fug.movedThisTurn) return;
   const valid = getReachableNodes(G.fug.node, mode, true);
   if (!valid.length) {
-    addLog('fug', 'Keine gültigen Ziele für diese Bewegungsart verfügbar.', 'fug');
+    addLog('fug', 'So kommst Du von hier gerade nicht weg.', 'fug');
     renderSidePanel();
     return;
   }
-  const labels = { walk1:'Schleichen (1 Feld, lautlos)', walk2:'Eilen (bis 2 Felder)', metro:'U-Bahn (+1 Digital-Spur)', rooftop:'Dachroute (Kletterer)' };
-  G.targetMode = { type: 'fug_move', payload: { mode }, validNodes: valid, validEdges: [], prompt: `${labels[mode]}: Zielknoten antippen` };
+  const labels = { walk1:'Schleichen, 1 Feld', walk2:'Eilen, bis 2 Felder', metro:'U-Bahn', rooftop:'Über die Dächer' };
+  G.targetMode = { type: 'fug_move', payload: { mode }, validNodes: valid, validEdges: [], prompt: `${labels[mode]}: Tippe Dein Ziel an` };
   renderAll();
 }
 
@@ -877,29 +876,30 @@ function executeFugMove(targetId, mode, isBonusStep = false) {
 
   if (mode === 'walk1') {
     if (G.fug.skills.includes('chameleon') && !G.fug.wasLoudThisTurn) G.fug.stealthActive = true;
-    addLog('fug', `Lautlos geschlichen nach ${nodeMap[targetId].label} (${targetId}).`, 'fug');
+    addLog('fug', `Geschlichen nach ${placeName(targetId)}.`, 'fug');
   } else if (mode === 'walk2') {
     G.fug.wasLoudThisTurn = true;
     G.fug.stealthActive = false;
-    addLog('fug', `Geeilt nach ${nodeMap[targetId].label} (${targetId}).`, 'fug');
+    addLog('fug', `Geeilt nach ${placeName(targetId)}.`, 'fug');
   } else if (mode === 'metro') {
     G.fug.wasLoudThisTurn = true;
     G.fug.stealthActive = false;
     triggerDigitalAction(targetId, 'U-Bahn-Fahrt');
-    addLog('fug', `Per U-Bahn gefahren nach ${nodeMap[targetId].label} (${targetId}) [+1 Digital-Spur].`, 'fug');
+    addLog('fug', `Mit der U-Bahn nach ${placeName(targetId)}. Datenspur +1.`, 'fug');
   } else if (mode === 'rooftop') {
     G.fug.wasLoudThisTurn = true;
     G.fug.stealthActive = false;
-    addLog('fug', `Über die Dächer geklettert nach ${nodeMap[targetId].label} (${targetId}) [K9-Spur unterbrochen].`, 'fug');
+    addLog('fug', `Über die Dächer nach ${placeName(targetId)}. Der Hund verliert die Spur.`, 'fug');
   } else if (mode === 'swing') {
-    addLog('fug', `Spreng-Schwung! Sofort weitergezogen nach ${nodeMap[targetId].label} (${targetId}).`, 'fug');
+    addLog('fug', `Nach der Sprengung weiter nach ${placeName(targetId)}.`, 'fug');
   }
 
   // Check accidental walk into Profiler (breaks Chameleon!)
   const profilerHere = G.hunters.find(h => h.id === 'profiler' && h.node === targetId);
   if (profilerHere) {
     G.fug.stealthActive = false;
-    addLog('sys', `⚠️ Der Gejagte ist direkt auf dem Feld des Profilers (${targetId}) aufgetaucht!`, 'all');
+    addLog('sys', `⚠️ Der Gejagte steht direkt beim Profiler auf ${placeName(targetId)}!`, 'all');
+    G.publicHints.push({ nodes: [targetId], still: 1 });
   }
 
   G.targetMode = null;
@@ -909,60 +909,61 @@ function executeFugMove(targetId, mode, isBonusStep = false) {
 function triggerDigitalAction(nodeId, actionName) {
   G.fug.footprint++;
   const dist = nodeMap[nodeId].d;
+  if (G.metroBlackout > 0 && DISTRICTS[dist].zone === 'Süd') return; // Stromausfall: keine Ortung im Süden
   // Honeypot check (ignored if HQ blackout)
   if (G.hqBlackout === 0) {
     const hitHP = G.honeypots.some(hp => hp.district === dist);
     if (hitHP) {
       G.fug.gpsTracked = true;
-      G.fug.lastGpsNode = nodeId;
-      addLog('cyber', `🎯 STILLE FALLE! Honeypot in ${DISTRICTS[dist].name} ausgelöst! Exakte GPS-Peilung auf ${nodeId} (${actionName})!`, 'hun');
+      G.fug.lastGpsNode = nodeId; G.fug.lastGpsRound = G.round;
+      addLog('cyber', `🎯 Honeypot in ${DISTRICTS[dist].name} ausgelöst! Er war bei ${placeName(nodeId)} (${actionName}).`, 'hun');
     } else if (G.fug.gpsTracked || G.fug.footprint >= 3) {
       G.fug.gpsTracked = true;
-      G.fug.lastGpsNode = nodeId;
-      addLog('cyber', `📡 Stille GPS-Peilung aktiv: Digitale Signatur bei ${nodeMap[nodeId].label} (${nodeId}) geortet!`, 'hun');
+      G.fug.lastGpsNode = nodeId; G.fug.lastGpsRound = G.round;
+      addLog('cyber', `📡 Ortung: Signal bei ${placeName(nodeId)}.`, 'hun');
     }
   }
 }
 
 function fugCompleteMission() {
   if (G.fug.tacticUsedThisTurn) return;
-  const m = G.missions.find(x => !x.done && x.node === G.fug.node);
+  const m = missionAt(G.fug.node);
   if (!m) return;
-  m.done = true;
+  m.done = true; m.doneAt = G.fug.node;
   G.fug.tacticUsedThisTurn = true;
   G.didProgressThisRound = true;
-  addLog('sys', `🚨 HAUPTMISSION ERLEDIGT: Einbruch/Zugriff bei ${m.name} (${m.node}) gemeldet!`, 'all');
+  G.publicHints.push({ nodes: [m.doneAt], still: 0.4 });
+  addLog('sys', `🚨 Mission erledigt: ${m.name} bei ${placeName(m.doneAt)}. Stand: ${doneMissions()} von ${G.need}.`, 'all');
   addAlarm(1, false);
+  if (allMissionsDone()) {
+    G.missions.forEach(x => { if (!x.done) x.closed = true; });
+    addLog('sys', '🚪 Der Gejagte hat genug Missionen geschafft. Ab jetzt kann er fliehen!', 'all');
+  }
   renderAll();
 }
 
 function fugTriggerSpecial() {
-  if (G.fug.tacticUsedThisTurn || G.fug.specialDone) return;
-  const sp = SPECIALS_DEF[G.fug.special];
-  if (G.fug.node !== sp.node) return;
-  G.fug.specialDone = true;
+  const sp = bonusAt(G.fug.node);
+  if (G.fug.tacticUsedThisTurn || !sp) return;
+  G.bonusDone.push(sp.id);
   G.fug.tacticUsedThisTurn = true;
   G.didProgressThisRound = true;
+  G.publicHints.push({ nodes: [sp.node], still: 0.4 });
 
   if (sp.id === 'hq_hack') {
     G.hqBlackout = 3;
     G.fug.footprint++;
-    addLog('sys', `💻 HQ-SECURITY-HACK ausgelöst! 3 Runden BLINDFLUG & REDEVERBOT AM TISCH! Alle HQ-Skills sind offline!`, 'all');
+    addLog('sys', '💻 HQ gehackt! 3 Runden lang sind alle HQ Skills aus und am Tisch gilt Redeverbot.', 'all');
   } else if (sp.id === 'scandal') {
     G.scandal = 3;
-    // Open 1 barricade due to public pressure
     const bar = G.edges.find(e => e.blocked && !e.destroyed);
-    if (bar) {
-      bar.blocked = false;
-      addLog('sys', `📰 SKANDAL-LEAK (Fake-Polizeigewalt)! Vertrauenskrise für 3 Runden + Straßensperre ${bar.a}–${bar.b} durch öffentlichen Druck geräumt!`, 'all');
-    } else {
-      addLog('sys', `📰 SKANDAL-LEAK (Fake-Polizeigewalt)! Bevölkerung verweigert 3 Runden lang die Kooperation!`, 'all');
-    }
-  } else if (sp.id === 'blackout') {
+    if (bar) bar.blocked = false;
+    addLog('sys', `📰 Skandal! 3 Runden lang melden Zeugen nichts mehr.${bar ? ` Die Sperre ${bar.a} bis ${bar.b} wird geräumt.` : ''}`, 'all');
+  } else {
     G.metroBlackout = 3;
-    addLog('sys', `⚡ UMSPANNWERK SABOTIERT! Komplettes U-Bahn-Netz für 3 Runden lahmgelegt!`, 'all');
-    addAlarm(1, true);
+    addLog('sys', '⚡ Stromausfall! 3 Runden lang keine U-Bahn und keine Ortung im Süden.', 'all');
   }
+  addAlarm(1, false);
   renderAll();
 }
 
@@ -970,12 +971,12 @@ function startPrepExitWithBluff() {
   if (G.fug.tacticUsedThisTurn) return;
   const activeExits = G.markers.filter(m => m.kind === 'exit' && !m.burned);
   if (activeExits.length >= 2) {
-    addLog('fug', 'Maximal 2 echte Auswege gleichzeitig erlaubt!', 'fug');
+    addLog('fug', 'Du kannst höchstens 2 echte Auswege gleichzeitig haben.', 'fug');
     renderSidePanel();
     return;
   }
   if (G.markers.some(m => m.node === G.fug.node && !m.burned)) {
-    addLog('fug', 'Auf diesem Feld liegt bereits ein Marker!', 'fug');
+    addLog('fug', 'Auf diesem Feld liegt schon ein Marker.', 'fug');
     renderSidePanel();
     return;
   }
@@ -986,36 +987,46 @@ function startPrepExitWithBluff() {
     payload: { realNode: G.fug.node },
     validNodes: validBluffs,
     validEdges: [],
-    prompt: `Schatten-Ablage: Dein echter Ausweg liegt auf ${G.fug.node}. Tippe jetzt einen ANDEREN Knoten für den gleichzeitigen Bluff-Marker an!`
+    prompt: `Dein echter Ausweg liegt auf ${G.fug.node}. Tippe jetzt den Punkt für den Köder an.`
   };
   renderAll();
 }
 
 function finishPrepExitWithBluff(bluffNode) {
   const realNode = G.targetMode.payload.realNode;
-  G.markers.push({ id: 'm_' + Date.now() + '_r', node: realNode, kind: 'exit', revealed: false, burned: false });
-  G.markers.push({ id: 'm_' + Date.now() + '_b', node: bluffNode, kind: 'bluff', revealed: false, burned: false });
-  G.fug.tacticUsedThisTurn = true;
-  G.didProgressThisRound = true;
   G.targetMode = null;
-  addLog('sys', `❓ Zwei verdächtige Vorbereitungen wurden gemeldet (${realNode} & ${bluffNode}) — was ist echt, was ist Bluff?`, 'all');
-  addLog('fug', `Echter Ausweg auf ${realNode} gelegt, Köder auf ${bluffNode}.`, 'fug');
+  placeExitPair(realNode, bluffNode);
+  addLog('fug', `Echter Ausweg auf ${realNode}, Köder auf ${bluffNode}.`, 'fug');
   renderAll();
 }
 
+function placeExitPair(realNode, bluffNode) {
+  const pair = [{ node: realNode, kind: 'exit' }, { node: bluffNode, kind: 'bluff' }].sort((a, b) => a.node < b.node ? -1 : 1);
+  pair.forEach(p => G.markers.push({ id: `m_${G.round}_${p.node}`, node: p.node, kind: p.kind, revealed: false, burned: false }));
+  G.fug.tacticUsedThisTurn = true;
+  G.didProgressThisRound = true;
+  // Reihenfolge nach Name des Punkts, damit die Meldung nichts verrät
+  G.publicHints.push({ nodes: pair.map(p => p.node), still: 0.4 });
+  addLog('sys', `❓ Zwei verdächtige Orte gemeldet: ${placeName(pair[0].node)} und ${placeName(pair[1].node)}. Einer ist der Ausweg, einer ein Köder.`, 'all');
+}
+
+const exitHereNow = () => G.markers.find(m => m.node === G.fug.node && m.kind === 'exit' && !m.burned);
+
 function fugAttemptEscape() {
-  if (G.fug.tacticUsedThisTurn) return;
-  const allDone = G.missions.every(m => m.done);
-  const exitHere = G.markers.find(m => m.node === G.fug.node && m.kind === 'exit' && !m.burned);
-  if (!allDone || !exitHere) return;
-  endGame('fugitive', `Der Gejagte hat alle Hauptmissionen erfüllt und ist über seinen unentdeckten Ausweg bei ${nodeMap[G.fug.node].label} (${G.fug.node}) entkommen!`);
+  if (G.fug.tacticUsedThisTurn || G.escaping || !allMissionsDone() || !exitHereNow()) return;
+  G.escaping = G.fug.node;
+  G.fug.tacticUsedThisTurn = true;
+  G.fug.movedThisTurn = true;
+  G.didProgressThisRound = true;
+  addLog('sys', '🚪 Fluchtversuch! Der Gejagte steht an einem echten Ausweg. Die Jäger haben noch diese eine Runde.', 'all');
+  renderAll();
 }
 
 // Fugitive Skill Actions
 function startFugDemoBluff() {
   if (G.fug.tacticUsedThisTurn || G.fug.demoReady <= 0) return;
   const valid = NODES.filter(n => !n.hq).map(n => n.id);
-  G.targetMode = { type: 'ki_demo', payload: {}, validNodes: valid, validEdges: [], prompt: 'KI-Influencer-Bluff: Wähle einen Knoten für die spontane Menschenmenge' };
+  G.targetMode = { type: 'ki_demo', payload: {}, validNodes: valid, validEdges: [], prompt: 'Tippe an, wo die Menschenmenge stehen soll' };
   renderAll();
 }
 
@@ -1025,7 +1036,7 @@ function fugBurnerReset() {
   G.fug.gpsTracked = false;
   G.fug.lastGpsNode = null;
   G.fug.tacticUsedThisTurn = true;
-  addLog('fug', '🔥 Burner-Hardware vernichtet! Digitaler Fußabdruck & stille Peilung auf 0 zurückgesetzt.', 'fug');
+  addLog('fug', '🔥 Handy vernichtet. Datenspur und Ortung sind gelöscht.', 'fug');
   renderAll();
 }
 
@@ -1036,12 +1047,12 @@ function startFugBreach() {
   const allTargets = [...adjBreaches, ...adjBridges];
   if (!allTargets.length) {
     // Allow smoke grenade instead!
-    addLog('fug', 'Kein verschlossener Tunnel oder Brücken-Übergang direkt angrenzend. Nutze "Rauchladung" oder ziehe an einen gepunkteten Tunnel!', 'fug');
+    addLog('fug', 'Hier gibt es keinen Tunnel und keine Brücke zum Sprengen. Rauch geht überall.', 'fug');
     renderSidePanel();
     return;
   }
   const validNodes = allTargets.map(e => otherEnd(e, G.fug.node));
-  G.targetMode = { type: 'blast_edge', payload: { edges: allTargets }, validNodes, validEdges: allTargets.map(e=>e.id), prompt: 'Sprengmeister: Tippe das Ziel am anderen Ende des Tunnels/der Brücke an!' };
+  G.targetMode = { type: 'blast_edge', payload: { edges: allTargets }, validNodes, validEdges: allTargets.map(e=>e.id), prompt: 'Sprengen: Tippe das andere Ende von Tunnel oder Brücke an' };
   renderAll();
 }
 
@@ -1057,25 +1068,26 @@ function executeBlastEdge(targetNodeId) {
 
   if (edge.type === 'breach') {
     edge.open = true;
-    addLog('sys', `💥 EXPLOSION bei ${nodeMap[G.fug.node].label} (${G.fug.node})! Neuer Tunnel nach ${targetNodeId} aufgesprengt! (Rauch blockiert K9)`, 'all');
+    addLog('sys', `💥 Explosion bei ${placeName(G.fug.node)}! Der Tunnel nach ${targetNodeId} ist offen.`, 'all');
   } else {
     edge.destroyed = true;
     edge.blocked = true;
-    addLog('sys', `💥 BRÜCKEN-SPRENGUNG bei ${G.fug.node}! Verbindung ${edge.a}–${edge.b} dauerhaft zerstört!`, 'all');
+    addLog('sys', `💥 Sprengung bei ${G.fug.node}! Der Weg von ${edge.a} nach ${edge.b} ist zerstört.`, 'all');
   }
   G.sightings.push({ node: G.fug.node, district: nodeMap[G.fug.node].d, round: G.round, text: 'Explosion!' });
   addAlarm(1, true);
 
+  G.publicHints.push({ nodes: [G.fug.node], still: 0 });
   // Trigger Einsatzleiter Ketten-Lockdown if active and HQ online!
   if (G.hunters.some(h => h.id === 'commander') && G.hqBlackout === 0) {
     G.pendingLockdown = true;
-    addLog('hun', '🚧 KETTEN-LOCKDOWN ausgelöst! Der Einsatzleiter darf zu Beginn der Jäger-Phase 1 Route kostenlos abriegeln!', 'all');
+    addLog('hun', '🚧 Der Einsatzleiter darf jetzt eine Straße kostenlos sperren.', 'all');
   }
 
   // Playtest Fix #5: Spreng-Schwung! Immediate 1-step swing away from the blast!
   const swingTargets = getReachableNodes(G.fug.node, 'walk1', true);
   if (swingTargets.length) {
-    G.targetMode = { type: 'blast_swing', payload: {}, validNodes: swingTargets, validEdges: [], prompt: 'Spreng-Schwung! Ziehe sofort 1 Feld durch den Durchbruch oder weg vom Explosionsort!' };
+    G.targetMode = { type: 'blast_swing', payload: {}, validNodes: swingTargets, validEdges: [], prompt: 'Weg hier: Ziehe sofort 1 Feld weiter' };
   } else {
     G.targetMode = null;
   }
@@ -1087,7 +1099,7 @@ function fugSmokeBomb() {
   G.fug.charges--;
   G.fug.tacticUsedThisTurn = true;
   G.smoke.push({ node: G.fug.node, ttl: 2 });
-  addLog('sys', `💨 Rauch- & Chemie-Ablenkung im Sektor ${DISTRICTS[nodeMap[G.fug.node].d].name} gemeldet (K9-Witterung dort gestört).`, 'all');
+  addLog('sys', `💨 Rauch gemeldet: ${DISTRICTS[nodeMap[G.fug.node].d].name}. Der Hund riecht dort nichts.`, 'all');
   renderAll();
 }
 
@@ -1100,47 +1112,70 @@ function startFugBribe() {
     return;
   }
   const validNodes = [...new Set(barricades.flatMap(e => [e.a, e.b]))];
-  G.targetMode = { type: 'bribe_barricade', payload: { barricades }, validNodes, validEdges: barricades.map(e=>e.id), prompt: 'Schmiergeld: Tippe einen Knoten an einer roten Barrikade an, um sie lautlos zu öffnen!' };
+  G.targetMode = { type: 'bribe_barricade', payload: { barricades }, validNodes, validEdges: barricades.map(e=>e.id), prompt: 'Schmiergeld: Tippe einen Punkt an einer roten Barrikade an' };
   renderAll();
 }
 
 function fugSkipTacticForStep() {
   if (G.fug.tacticUsedThisTurn) return;
-  G.fug.tacticUsedThisTurn = true;
   const valid = getReachableNodes(G.fug.node, 'walk1', true);
-  if (!valid.length) { renderAll(); return; }
-  G.targetMode = { type: 'bonus_step', payload: {}, validNodes: valid, validEdges: [], prompt: 'Bonus-Schleichschritt: Wähle 1 angrenzendes Feld' };
+  if (!valid.length) { addLog('fug', 'Hier führt gerade kein freier Weg weiter.', 'fug'); renderAll(); return; }
+  G.targetMode = { type: 'bonus_step', payload: {}, validNodes: valid, validEdges: [], prompt: 'Extra Schritt: Tippe ein Nachbarfeld an' };
   renderAll();
 }
 
+function canFugMove() {
+  return ['walk1', 'metro'].some(m => getReachableNodes(G.fug.node, m, true).length) ||
+    (G.fug.skills.includes('climber') && getReachableNodes(G.fug.node, 'rooftop', true).length);
+}
+
+// Zeugen achten auf jeden, der rennt oder klettert
+function witnessRisk(node) {
+  const d = nodeMap[node].d;
+  let risk = DISTRICTS[d].risk + (getAlarmStage() >= 2 ? 1 : 0);
+  if (G.fug.skills.includes('mafia') && ['wohnen','altstadt','hafen'].includes(d)) risk = Math.max(0, risk - 2);
+  return risk;
+}
+
+// Rückfrage vor dem Beenden. Erst nach dem Ja passiert wirklich etwas.
+function askEndTurn(open, yesLabel, yesClass, go) {
+  if (!open.length) return go();
+  showModal('Runde wirklich beenden?', `<p style="margin:0 0 6px;">Du kannst noch:</p><ul style="margin:0; padding-left:20px;">${open.map(o => `<li>${o}</li>`).join('')}</ul>`, [
+    { label: 'Zurück zum Zug', cls: 'ghost-btn', fn: closeModal },
+    { label: yesLabel, cls: yesClass, fn: () => { closeModal(); go(); } }
+  ]);
+}
+
 function endFugitiveTurn() {
-  if (!G.fug.movedThisTurn) {
-    addLog('fug', 'Du musst dich mindestens 1× bewegen, bevor du den Zug beendest!', 'fug');
+  if (G.phase !== 'fugitive') return;
+  if (!G.fug.movedThisTurn && canFugMove()) {
+    addLog('fug', 'Du musst Dich in jeder Runde mindestens einmal bewegen.', 'fug');
     renderSidePanel();
     return;
   }
-  G.targetMode = null;
+  const open = [];
+  if (G.targetMode) open.push('die begonnene Aktion auf der Karte abschließen');
+  if (!G.fug.tacticUsedThisTurn) open.push(missionAt(G.fug.node) ? `<strong>Deine Mission hier erledigen</strong> (${missionAt(G.fug.node).name})` : (allMissionsDone() && exitHereNow() ? '<strong>hier fliehen</strong>' : 'eine Taktikaktion machen'));
+  askEndTurn(open, 'Ja, Runde beenden', 'primary', commitFugitiveTurn);
+}
 
-  // Phase 2: Environment & Witness Check
-  // Playtest Fix #2: HQ-Hack or Scandal immediately blocks witness calls in the SAME round!
+function commitFugitiveTurn() {
+  G.targetMode = null;
   const lastMove = G.fug.history[G.fug.history.length - 1];
-  const curDist = DISTRICTS[nodeMap[G.fug.node].d];
-  const needsWitness = (lastMove.mode === 'rooftop') || (lastMove.mode === 'walk2' && nodeMap[G.fug.node].d === 'zentrum');
-  if (needsWitness) {
+  const ran = G.fug.history.find(x => x.round === G.round && (x.mode === 'rooftop' || x.mode === 'walk2'));
+  if (ran) {
+    const d = nodeMap[ran.node].d, name = DISTRICTS[d].name;
     if (G.hqBlackout > 0 || G.scandal > 0) {
-      addLog('fug', 'Zeugen-Risiko ignoriert (Leitstelle/Bevölkerung blockiert!).', 'fug');
+      addLog('fug', 'Niemand meldet Dich, die Leitungen zur Polizei sind tot.', 'fug');
     } else {
-      let risk = curDist.risk + (getAlarmStage() >= 2 ? 1 : 0);
-      if (G.fug.skills.includes('mafia') && ['wohnen','altstadt','hafen'].includes(nodeMap[G.fug.node].d)) {
-        risk = Math.max(0, risk - 2);
-      }
-      const roll = Math.floor(Math.random() * 6) + 1;
+      const risk = witnessRisk(ran.node), roll = Math.floor(Math.random() * 6) + 1;
       if (roll <= risk) {
-        G.sightings.push({ node: null, district: nodeMap[G.fug.node].d, round: G.round, text: lastMove.mode==='rooftop' ? 'Kletterer gesichtet!' : 'Verdächtige Person rennt!' });
-        addLog('sys', `👁️ ZEUGEN-NOTRUF aus ${curDist.name}: "${lastMove.mode==='rooftop'?'Jemand klettert über die Dächer!':'Verdächtige Person in Eile gesehen!'}"`, 'all');
+        G.sightings.push({ node: null, district: d, round: G.round, text: 'Zeuge' });
+        G.publicHints.push({ district: lastMove.node === ran.node ? d : null, nodes: lastMove.node === ran.node ? null : NODES.filter(n => n.d === d).map(n => n.id), still: 0.4 });
+        addLog('sys', `👁️ Zeugen melden sich: ${ran.mode === 'rooftop' ? 'Jemand klettert über die Dächer' : 'Jemand rennt durch die Straßen'} (${name}).`, 'all');
         addAlarm(1, true);
       } else {
-        addLog('fug', `Zeugen-Check in ${curDist.name} bestanden (Würfel ${roll} > ${risk}).`, 'fug');
+        addLog('fug', `Kein Zeuge hat Dich in ${name} gemeldet (gewürfelt ${roll}, Risiko ${risk}).`, 'fug');
       }
     }
   }
@@ -1157,6 +1192,7 @@ function endFugitiveTurn() {
   if (G.mode === 'solo_fug') {
     runHuntersAI();
   } else if (G.mode === '2p') {
+    toggleBigMap(false);
     showHandoff('hunters', () => {
       G.viewAs = 'hunters';
       renderAll();
@@ -1195,7 +1231,7 @@ function hunterStartMove(mode, cardKey = null) {
     payload: { hunterIdx: G.activeHunterIdx, mode, cardKey },
     validNodes: valid,
     validEdges: [],
-    prompt: `${h.def.name}: Zielknoten antippen`
+    prompt: `${h.def.name}: Tippe das Ziel an`
   };
   renderAll();
 }
@@ -1207,12 +1243,12 @@ function executeHunterMove(targetId) {
   h.ap -= 1;
   if (cardKey) h.cards[cardKey] = false;
   G.targetMode = null;
-  addLog('hun', `${h.def.icon} ${h.def.name} zieht nach ${nodeMap[targetId].label} (${targetId}).`, 'all');
+  addLog('hun', `${h.def.icon} ${h.def.name} zieht nach ${placeName(targetId)}.`, 'all');
 
   // Check if Profiler steps directly on Fugitive -> strips Chameleon stealth!
   if (h.id === 'profiler' && G.fug.node === targetId) {
     G.fug.stealthActive = false;
-    addLog('hun', `🧠 PROFILER-KONTAKT! Du erkennst ein bekanntes Muster direkt auf ${targetId}! Nutze ZUGRIFF!`, 'hun');
+    addLog('hun', `🧠 Der Profiler erkennt ihn: Er ist genau hier auf ${targetId}! Jetzt durchsuchen.`, 'hun');
   }
   renderAll();
 }
@@ -1222,7 +1258,7 @@ function hunterRefreshAll() {
   if (h.ap < 1) return;
   h.ap -= 1;
   h.cards = { sprint: true, metro: true, skill: true, arrest: true };
-  addLog('hun', `${h.def.icon} ${h.def.name} formiert sich neu (alle 4 Karten wieder aktiv).`, 'all');
+  addLog('hun', `${h.def.icon} ${h.def.name} erneuert alle Karten.`, 'all');
   renderAll();
 }
 
@@ -1231,7 +1267,7 @@ function hunterFreeRefreshCard(cardKey) {
   if (getAlarmStage() < 3 || h.freeRefreshUsed || h.cards[cardKey]) return;
   h.cards[cardKey] = true;
   h.freeRefreshUsed = true;
-  addLog('hun', `${h.def.icon} ${h.def.name} reaktiviert eine Karte kostenlos (Alarmstufe 3+).`, 'hun');
+  addLog('hun', `${h.def.icon} ${h.def.name} erneuert eine Karte gratis.`, 'hun');
   renderAll();
 }
 
@@ -1243,7 +1279,7 @@ function hunterRebootHQ() {
   G.hqBlackout = 0;
   G.fug.footprint = Math.min(3, G.fug.footprint + 1);
   addAlarm(1, false);
-  addLog('sys', `🛡️ MANUELLER HQ-REBOOT durch ${h.def.name}! Funk & HQ-Skills sind wieder ONLINE! (+1 Alarm, +1 Digital-Spur)`, 'all');
+  addLog('sys', `🛡️ ${h.def.name} startet das HQ neu. Alle HQ Skills laufen wieder.`, 'all');
   renderAll();
 }
 
@@ -1256,10 +1292,10 @@ function hunterArrestOrInspect() {
   // 1. Check Fugitive Capture!
   if (G.fug.node === h.node) {
     if (G.fug.stealthActive && h.id !== 'profiler') {
-      addLog('hun', `🔍 ${h.def.name} durchsucht ${nodeMap[h.node].label} (${h.node}) — nichts Auffälliges gefunden...`, 'hun');
-      addLog('fug', `🦎 HAARSCHARF! ${h.def.name} stand direkt vor dir auf ${h.node}, aber deine Chamäleon-Tarnung hat gehalten!`, 'fug');
+      addLog('hun', `🔍 ${h.def.name} durchsucht ${placeName(h.node)} und findet nichts.`, 'hun');
+      addLog('fug', `🦎 Das war knapp! ${h.def.name} stand direkt vor Dir, aber Deine Tarnung hat gehalten.`, 'fug');
     } else {
-      endGame('hunters', `${h.def.name} hat den Gejagten auf ${nodeMap[h.node].label} (${h.node}) gestellt und festgenommen!`);
+      endGame('hunters', `${h.def.name} hat den Gejagten bei ${placeName(h.node)} festgenommen!`);
       return;
     }
   }
@@ -1270,13 +1306,13 @@ function hunterArrestOrInspect() {
     mk.revealed = true;
     mk.burned = true;
     if (mk.kind === 'exit') {
-      addLog('sys', `🎯 ECHTER AUSWEG ENTTARNT & ZERSTÖRT bei ${nodeMap[h.node].label} (${h.node})! (+1 Alarm)`, 'all');
+      addLog('sys', `🎯 Echter Ausweg bei ${placeName(h.node)} gefunden und zerstört!`, 'all');
       addAlarm(1, false);
     } else {
-      addLog('sys', `🃏 BLUFF-KÖDER aufgedeckt bei ${nodeMap[h.node].label} (${h.node})! Hier war nichts — wertvolle Zeit verloren.`, 'all');
+      addLog('sys', `🃏 Nur ein Köder bei ${placeName(h.node)}.`, 'all');
     }
   } else if (G.fug.node !== h.node) {
-    addLog('hun', `🔍 ${h.def.name} durchsucht ${nodeMap[h.node].label} (${h.node}): Keine Spur vom Gejagten.`, 'hun');
+    addLog('hun', `🔍 ${h.def.name} durchsucht ${placeName(h.node)} und findet nichts.`, 'hun');
   }
   renderAll();
 }
@@ -1294,7 +1330,7 @@ function hunterUseSkill() {
       payload: { hunterIdx: G.activeHunterIdx },
       validNodes: valid,
       validEdges: [],
-      prompt: 'Cyber-Ermittler: Tippe einen Knoten an, um in dessen VIERTEL einen stillen Honeypot zu legen (oder KI-Demo zu enttarnen)!'
+      prompt: 'Tippe ein Viertel für den Honeypot an, oder eine Menschenmenge, um sie aufzulösen'
     };
     renderAll();
   } else if (h.id === 'commander') {
@@ -1309,7 +1345,7 @@ function hunterUseSkill() {
       payload: { hunterIdx: G.activeHunterIdx, freeLockdown: false },
       validNodes,
       validEdges: openEdges.map(e=>e.id),
-      prompt: 'Einsatzleiter: Tippe 1. Knoten einer Straße/Brücke für die Barrikade an'
+      prompt: 'Barrikade: Tippe den ersten Punkt der Straße an'
     };
     renderAll();
   } else if (h.id === 'profiler') {
@@ -1318,10 +1354,16 @@ function hunterUseSkill() {
     if (unrevealed.length) {
       const rev = unrevealed[0];
       G.fug.revealedSkills.push(rev);
-      addLog('hun', `🧠 PROFILER-ANALYSE: Der Gejagte nutzt eindeutig den Skill "${FUG_SKILLS_DEF[rev].name}"!`, 'all');
+      addLog('hun', `🧠 Profil: Der Gejagte hat den Skill "${FUG_SKILLS_DEF[rev].name}"!`, 'all');
     } else {
-      const sp = SPECIALS_DEF[G.fug.special];
-      addLog('hun', `🧠 PROFILER-ANALYSE: Alle Skills bekannt! Verdacht auf Sondermission: ${sp.name} (Ziel: ${sp.node}).`, 'hun');
+      const open = G.missions.filter(m => !m.done && !m.closed);
+      if (open.length) {
+        const dMin = m => Math.min(...m.places.map(p => shortestDistance(G.fug.node, p)));
+        open.sort((a, b) => dMin(a) - dMin(b));
+        addLog('hun', `🧠 Profil: Der Gejagte ist gerade der Mission "${open[0].name}" am nächsten.`, 'hun');
+      } else {
+        addLog('hun', `🧠 Profil: Er will nur noch raus. Zurzeit gibt es ${G.markers.filter(m => m.kind === 'exit' && !m.burned).length} echte Auswege.`, 'hun');
+      }
     }
     renderAll();
   } else if (h.id === 'k9') {
@@ -1330,7 +1372,7 @@ function hunterUseSkill() {
     const smoky = G.smoke.some(s => s.node === h.node);
     const demoHere = isNodeBlockedByDemo(h.node);
     if (smoky || demoHere) {
-      addLog('hun', `🐕 K9-Witterung auf ${h.node} gestört (${smoky?'Rauch/Chemie':'Menschenmenge'})!`, 'hun');
+      addLog('hun', `🐕 Der Hund riecht auf ${h.node} nichts (${smoky?'Rauch':'Menschenmenge'}).`, 'hun');
       renderAll(); return;
     }
     // Check fugitive history in last 3 rounds on this node or adjacent street nodes
@@ -1341,14 +1383,14 @@ function hunterUseSkill() {
     if (validScents.length) {
       const freshest = validScents[validScents.length - 1];
       const age = G.round - freshest.round;
-      addLog('hun', `🐕 K9 SCHLÄGT AN! Frische Fährte auf ${nodeMap[freshest.node].label} (${freshest.node}) — Alter: vor ${age} Runde(n)!`, 'hun');
-      G.sightings.push({ node: freshest.node, district: nodeMap[freshest.node].d, round: G.round, text: `K9-Spur (${age}R)` });
+      addLog('hun', `🐕 Der Hund schlägt an! Spur bei ${placeName(freshest.node)}, ${age === 0 ? 'ganz frisch' : age === 1 ? 'eine Runde alt' : age + ' Runden alt'}.`, 'hun');
+      if (G.mode === 'solo_fug') { G.belief = hintAt([freshest.node], 1); for (let i = 0; i < age; i++) G.belief = normBelief(spreadBelief(G.belief)); }
     } else {
       const brokenRoof = recent.some(s => s.mode === 'rooftop');
       if (brokenRoof) {
-        addLog('hun', `🐕 K9 bellt kurz an einer Hauswand bei ${h.node} — die Spur bricht abrupt nach OBEN ab!`, 'hun');
+        addLog('hun', `🐕 Der Hund bellt eine Hauswand an. Die Spur geht nach oben, über die Dächer.`, 'hun');
       } else {
-        addLog('hun', `🐕 K9 schnüffelt rund um ${h.node}: Keine Witterung aus den letzten 3 Runden.`, 'hun');
+        addLog('hun', `🐕 Rund um ${h.node} gibt es keine Spur aus den letzten 3 Runden.`, 'hun');
       }
     }
     renderAll();
@@ -1356,22 +1398,27 @@ function hunterUseSkill() {
     h.ap -= 1; h.cards.skill = false;
     const dKey = nodeMap[h.node].d;
     if (dKey === 'industrie' || dKey === 'hafen') {
-      addLog('hun', `🎭 Charmeur in ${DISTRICTS[dKey].name}: Hier sind kaum Passanten zum Befragen.`, 'hun');
+      addLog('hun', `🎭 ${DISTRICTS[dKey].name}: Hier ist niemand zum Befragen.`, 'hun');
       renderAll(); return;
     }
     // Charmer breaks Scandal boycott AND Mafia Omerta!
     const distToFug = shortestDistance(h.node, G.fug.node);
     const fugDistName = DISTRICTS[nodeMap[G.fug.node].d].name;
     const tempo = G.fug.wasLoudThisTurn ? 'hatte es auffällig eilig' : 'wirkte erstaunlich ruhig und langsam';
-    let msg = `🎭 Charmeur gewinnt Zeugen (trotz Skandal/Omertà): `;
+    let msg = `🎭 Zeugen erzählen dem Charmeur: `;
     if (distToFug <= 2) {
-      msg += `"Die Zielperson ist GANZ NAH (${distToFug} Schritte entfernt) und ${tempo}!"`;
+      msg += `"Er ist ganz nah, höchstens ${Math.max(1,distToFug)} Schritte weg, und ${tempo}!"`;
     } else if (distToFug <= 4) {
-      msg += `"Jemand Passendes wurde vor Kurzem Richtung ${fugDistName} gesehen (${tempo})."`;
+      msg += `"So einer wurde gerade gesehen: ${fugDistName}. Er ${tempo}."`;
     } else {
-      msg += `"Hier im Viertel war niemand — die Person hält sich wohl eher im ${DISTRICTS[nodeMap[G.fug.node].d].zone}-Teil der Stadt auf."`;
+      msg += `"Hier war niemand. Versuch es mal in dieser Richtung: ${DISTRICTS[nodeMap[G.fug.node].d].zone}."`;
     }
     addLog('hun', msg, 'hun');
+    if (G.mode === 'solo_fug') {
+      const near = distToFug <= 2, zone = DISTRICTS[nodeMap[G.fug.node].d].zone;
+      for (const k in G.belief) if (near ? shortestDistance(h.node, k) > 2 : (shortestDistance(h.node, k) <= 2 || DISTRICTS[nodeMap[k].d].zone !== zone)) G.belief[k] = 0;
+      G.belief = normBelief(G.belief);
+    }
     renderAll();
   } else if (h.id === 'forensic') {
     h.ap -= 1; h.cards.skill = false;
@@ -1383,10 +1430,10 @@ function hunterUseSkill() {
         if (mk.kind === 'exit') {
           mk.burned = true;
           addAlarm(1, false);
-          addLog('sys', `🔬 FORENSIKER ENTTARNT ECHTEN AUSWEG bei ${mk.node}! Sofort zerstört! (+1 Alarm)`, 'all');
+          addLog('sys', `🔬 Der Forensiker findet den echten Ausweg bei ${placeName(mk.node)} und zerstört ihn!`, 'all');
         } else {
           mk.burned = true;
-          addLog('hun', `🔬 Forensiker erkennt sofort: Marker auf ${mk.node} ist ein billiger BLUFF (entfernt ohne Falle).`, 'hun');
+          addLog('hun', `🔬 Der Marker auf ${mk.node} ist nur ein Köder.`, 'hun');
         }
       });
     } else {
@@ -1394,9 +1441,9 @@ function hunterUseSkill() {
       const hits = G.fug.history.filter(st => adj.includes(st.node));
       if (hits.length) {
         const last = hits[hits.length - 1];
-        addLog('hun', `🔬 Forensiker findet Mikrospuren bei ${last.node} (aus Runde ${last.round}, Modus: ${last.mode}).`, 'hun');
+        addLog('hun', `🔬 Der Forensiker findet Spuren bei ${placeName(last.node)}, aus Runde ${last.round}.`, 'hun');
       } else {
-        addLog('hun', `🔬 Forensiker untersucht ${h.node} & Nachbarfelder: Sauber, keine Spuren oder Auswege.`, 'hun');
+        addLog('hun', `🔬 Rund um ${h.node} gibt es keine Spuren und keine Auswege.`, 'hun');
       }
     }
     renderAll();
@@ -1412,7 +1459,7 @@ function startCommanderLockdown() {
     payload: { hunterIdx: G.hunters.findIndex(h=>h.id==='commander'), freeLockdown: true },
     validNodes,
     validEdges: openEdges.map(e=>e.id),
-    prompt: 'KETTEN-LOCKDOWN (Gratis!): Tippe 1. Knoten einer Straße/Brücke zum Abriegeln an'
+    prompt: 'Kostenlose Sperre: Tippe den ersten Punkt der Straße an'
   };
   renderAll();
 }
@@ -1422,21 +1469,35 @@ function cyberDebunkScandal() {
   if (h.id !== 'cyber' || G.scandal <= 0 || h.ap < 1 || !h.cards.skill || G.hqBlackout > 0) return;
   h.ap -= 1; h.cards.skill = false;
   G.scandal = 0;
-  addLog('sys', `📡 Cyber-Ermittler entlarvt das Polizeigewalt-Video als Deepfake! Vertrauenskrise sofort beendet!`, 'all');
+  addLog('sys', `📡 Der Cyber-Ermittler entlarvt den Skandal als Fälschung. Zeugen melden sich wieder.`, 'all');
   renderAll();
 }
 
 function endHuntersTurn() {
-  if (G.pendingLockdown) {
-    G.pendingLockdown = false; // skipped if unused
-  }
+  if (G.phase !== 'hunters') return;
+  const open = G.hunters.filter(h => h.ap > 0).map(h => `${h.def.icon} ${h.def.name}: noch ${h.ap} AP`);
+  if (G.pendingLockdown) open.push('🚧 Einsatzleiter: kostenlose Straßensperre');
+  if (G.escaping && open.length) open.unshift('<strong>Achtung: Der Gejagte entkommt, wenn Du jetzt beendest.</strong>');
+  askEndTurn(open, 'Ja, Runde beenden', 'hunter-btn', commitHuntersTurn);
+}
+
+function commitHuntersTurn() {
+  G.pendingLockdown = false;
   G.targetMode = null;
+
+  // Läuft ein Fluchtversuch und der Ausweg steht noch, ist er entkommen
+  if (G.escaping) {
+    const node = G.escaping;
+    if (exitHereNow()) return endGame('fugitive', `Der Gejagte hat ${G.need} Missionen geschafft und ist bei ${placeName(node)} entkommen!`);
+    G.escaping = null;
+    addLog('sys', '🚧 Flucht vereitelt! Der Ausweg ist zerstört, der Gejagte muss einen neuen finden.', 'all');
+  }
 
   // Phase 4: Status, Timers & Escalation Check
   if (G.hqBlackout > 0) {
     G.hqBlackout--;
     if (G.hqBlackout === 0) {
-      addLog('sys', '🛡️ HQ-Systeme sind automatisch wieder hochgefahren! (+1 Alarm)', 'all');
+      addLog('sys', '🛡️ Das HQ läuft wieder.', 'all');
       addAlarm(1, false);
     }
   }
@@ -1455,7 +1516,7 @@ function endHuntersTurn() {
     G.idleRounds++;
     if (G.idleRounds >= 2) {
       G.idleRounds = 0;
-      addLog('sys', '⏳ Fahndungsdruck steigt (2 Runden ohne Mission/Ausweg/Sabotage): +1 Alarm!', 'all');
+      addLog('sys', '⏳ 2 Runden lang ist nichts passiert: +1 Alarm.', 'all');
       addAlarm(1, false);
     }
   }
@@ -1472,6 +1533,7 @@ function endHuntersTurn() {
   if (G.mode === 'solo_hun') {
     runFugitiveAI();
   } else if (G.mode === '2p') {
+    toggleBigMap(false);
     showHandoff('fugitive', () => {
       G.viewAs = 'fugitive';
       renderAll();
@@ -1486,13 +1548,14 @@ function endHuntersTurn() {
 // MAP CLICK HANDLER (UNIFIED FOR ALL TARGETING MODES)
 // ============================================================
 function onNodeClick(nodeId) {
-  if (!G || !G.targetMode) return;
+  if (!G || !G.targetMode || document.getElementById('mapOverlay').classList.contains('show')) return;
   const tm = G.targetMode;
   if (!tm.validNodes.includes(nodeId)) return;
 
   if (tm.type === 'fug_move') {
     executeFugMove(nodeId, tm.payload.mode, false);
   } else if (tm.type === 'bonus_step') {
+    G.fug.tacticUsedThisTurn = true;
     executeFugMove(nodeId, 'walk1', true);
   } else if (tm.type === 'blast_swing') {
     executeFugMove(nodeId, 'swing', true);
@@ -1503,9 +1566,9 @@ function onNodeClick(nodeId) {
     G.fug.tacticUsedThisTurn = true;
     G.didProgressThisRound = true;
     G.demos.push({ node: nodeId, ttl: 2 });
-    triggerDigitalAction(G.fug.node, 'KI-Influencer');
+    triggerDigitalAction(G.fug.node, 'Technik');
     G.targetMode = null;
-    addLog('sys', `📣 FAKE-KI-INFLUENCER! Spontane Menschenmenge blockiert ${nodeMap[nodeId].label} (${nodeId}) für 2 Runden!`, 'all');
+    addLog('sys', `📣 Plötzlich eine Menschenmenge bei ${placeName(nodeId)}! Sie bleibt 2 Runden.`, 'all');
     renderAll();
   } else if (tm.type === 'blast_edge') {
     executeBlastEdge(nodeId);
@@ -1516,7 +1579,7 @@ function onNodeClick(nodeId) {
       G.fug.bribes--;
       G.fug.tacticUsedThisTurn = true;
       G.targetMode = null;
-      addLog('sys', `🕶️ Barrikade ${bar.a}–${bar.b} wurde unerklärlich geöffnet (Verdacht auf Bestechung!).`, 'all');
+      addLog('sys', `🕶️ Die Barrikade ${bar.a} bis ${bar.b} steht plötzlich offen. Da hat jemand bezahlt.`, 'all');
       renderAll();
     }
   } else if (tm.type === 'hun_move') {
@@ -1528,12 +1591,12 @@ function onNodeClick(nodeId) {
     const demoIdx = G.demos.findIndex(d => d.node === nodeId);
     if (demoIdx >= 0) {
       G.demos.splice(demoIdx, 1);
-      addLog('sys', `📡 Cyber-Ermittler enttarnt den KI-Influencer! Menschenmenge bei ${nodeId} löst sich sofort auf!`, 'all');
+      addLog('sys', `📡 Der Cyber-Ermittler löst die Menschenmenge bei ${nodeId} auf.`, 'all');
     } else {
       const dist = nodeMap[nodeId].d;
       if (G.honeypots.length >= 2) G.honeypots.shift();
       if (!G.honeypots.some(hp => hp.district === dist)) G.honeypots.push({ district: dist });
-      addLog('cyber', `📡 Stiller Honeypot im Sektor "${DISTRICTS[dist].name}" platziert!`, 'hun');
+      addLog('cyber', `📡 Honeypot liegt jetzt hier: ${DISTRICTS[dist].name}.`, 'hun');
     }
     G.targetMode = null;
     renderAll();
@@ -1545,7 +1608,7 @@ function onNodeClick(nodeId) {
       tm.payload.firstNode = nodeId;
       tm.validNodes = neighbors;
       tm.validEdges = connectedEdges.map(e => e.id);
-      tm.prompt = `Barrikade ab ${nodeId}: Tippe jetzt den 2. Knoten der Straße an!`;
+      tm.prompt = `Barrikade ab ${nodeId}: Tippe jetzt den zweiten Punkt an`;
       renderAll();
     } else {
       const a = tm.payload.firstNode;
@@ -1556,10 +1619,10 @@ function onNodeClick(nodeId) {
         const h = G.hunters[tm.payload.hunterIdx];
         if (tm.payload.freeLockdown) {
           G.pendingLockdown = false;
-          addLog('sys', `🚧 KETTEN-LOCKDOWN! Einsatzleiter riegelt ${edge.a}–${edge.b} sofort ab!`, 'all');
+          addLog('sys', `🚧 Der Einsatzleiter sperrt sofort ${edge.a} bis ${edge.b}.`, 'all');
         } else {
           h.ap -= 1; h.cards.skill = false; h.barricadesLeft--;
-          addLog('sys', `🚧 Barrikade auf ${edge.a}–${edge.b} errichtet (${h.barricadesLeft} übrig).`, 'all');
+          addLog('sys', `🚧 Barrikade zwischen ${edge.a} und ${edge.b} (noch ${h.barricadesLeft}).`, 'all');
         }
       }
       G.targetMode = null;
@@ -1575,134 +1638,142 @@ function cancelTargetMode() {
 }
 
 // ============================================================
-// SIMPLE SMART AI FOR SOLO MODES
+// BOTS FÜR DEN SOLO-MODUS
+// Beide Seiten nutzen nur, was ein Mensch am Tisch auch wüsste.
+// G.belief = Wahrscheinlichkeit je Punkt, dass der Gejagte dort steht.
 // ============================================================
+function normBelief(p) {
+  let s = 0; for (const k in p) s += p[k];
+  if (s <= 0) { p = {}; NODES.forEach(n => p[n.id] = 1); s = NODES.length; }
+  for (const k in p) p[k] /= s;
+  return p;
+}
+function spreadBelief(p) {
+  const q = {};
+  for (const n in p) {
+    const t = [...new Set([...getReachableNodes(n, 'walk2', true), ...getReachableNodes(n, 'metro', true)])];
+    if (!t.length) t.push(n);
+    t.forEach(x => q[x] = (q[x] || 0) + p[n] / t.length);
+  }
+  return q;
+}
+// Hinweis verarbeiten: Er war an einem dieser Punkte, stillStanding = Anteil "steht noch dort"
+function hintAt(nodes, stillStanding) {
+  const w = {}; nodes.forEach(n => w[n] = 1 / nodes.length);
+  const q = {}, s = spreadBelief(w);
+  for (const n in w) q[n] = w[n] * stillStanding;
+  for (const n in s) q[n] = (q[n] || 0) + s[n] * (1 - stillStanding);
+  return normBelief(q);
+}
+function updateBelief() {
+  G.belief = normBelief(spreadBelief(G.belief));
+  G.publicHints.forEach(h => {
+    if (h.nodes) G.belief = hintAt(h.nodes, h.still);
+    if (h.district) { const q = {}; for (const k in G.belief) if (nodeMap[k].d === h.district) q[k] = G.belief[k]; if (Object.keys(q).length) G.belief = normBelief(q); }
+  });
+  G.publicHints = [];
+  if (G.fug.lastGpsNode && G.fug.lastGpsRound === G.round) G.belief = hintAt([G.fug.lastGpsNode], 0.5);
+}
+function arrestReach(h, fresh) {
+  // Punkte, die ein Jäger in einem Zug erreicht und dann noch durchsuchen kann
+  const c = fresh ? { sprint: true, metro: true } : h.cards, r = { [h.node]: null };
+  if (fresh || h.ap >= 2) {
+    getReachableNodes(h.node, 'walk1', false).forEach(n => r[n] = ['walk1', null]);
+    if (c.metro) getReachableNodes(h.node, 'metro', false).forEach(n => { if (!(n in r)) r[n] = ['metro', 'metro']; });
+    if (c.sprint) getReachableNodes(h.node, 'walk2', false).forEach(n => { if (!(n in r)) r[n] = ['walk2', 'sprint']; });
+  }
+  return r;
+}
+
 function runFugitiveAI() {
   if (G.phase === 'gameover') return;
   const f = G.fug;
-  const allMissionsDone = G.missions.every(m => m.done);
-  const myExits = G.markers.filter(m => m.kind === 'exit' && !m.burned);
+  const goalPlaces = () => G.missions.filter(m => !m.done && !m.closed).flatMap(m => m.places);
+  const exits = () => G.markers.filter(m => m.kind === 'exit' && !m.burned).map(m => m.node);
+  const reach = G.hunters.map(h => arrestReach(h, true));
+  const danger = n => reach.filter(r => n in r).length;
+  let seen = normBelief(spreadBelief(G.belief));
+  const freeSpot = () => !nodeMap[f.node].hq && !G.markers.some(m => m.node === f.node && !m.burned);
 
-  // 1. Determine goal node
-  let goalNode = null;
-  if (allMissionsDone && myExits.length) {
-    goalNode = myExits[0].node;
-  } else if (!allMissionsDone) {
-    const openM = G.missions.filter(m => !m.done).sort((a,b) => shortestDistance(f.node, a.node) - shortestDistance(f.node, b.node));
-    goalNode = openM[0].node;
-  } else {
-    // Need to prepare an exit first!
-    goalNode = 'P3';
+  const tactic = afterMove => {
+    if (f.tacticUsedThisTurn || G.escaping) return;
+    const d = danger(f.node);
+    if (allMissionsDone() && exits().includes(f.node) && (d <= 1 || Math.random() < 0.25)) return fugAttemptEscape();
+    if (missionAt(f.node) && (!afterMove || d === 0)) { fugCompleteMission(); seen = hintAt([f.node], 0.3); return; }
+    if (bonusAt(f.node) && (!afterMove || d === 0)) { fugTriggerSpecial(); seen = hintAt([f.node], 0.3); return; }
+    if (!afterMove && exits().length < 2 && freeSpot() && !missionAt(f.node)) {
+      const pool = NODES.filter(n => n.id !== f.node && !n.hq && shortestDistance(n.id, f.node) >= 3 && !G.markers.some(m => m.node === n.id && !m.burned));
+      if (pool.length) { const b = pool[Math.floor(Math.random()*pool.length)].id; placeExitPair(f.node, b); seen = hintAt([f.node, b], 0.3); return; }
+    }
+    if (f.skills.includes('ghost') && f.gpsTracked) return fugBurnerReset();
+    if (afterMove && f.skills.includes('demo') && f.charges > 0 && G.hunters.some(h => h.id === 'k9' && shortestDistance(h.node, f.node) <= 2)) return fugSmokeBomb();
+  };
+
+  tactic(false);
+  if (!G.escaping) {
+    const goals = allMissionsDone() ? exits() : goalPlaces();
+    const opts = [];
+    [['walk1', 1], ['walk2', 1], ['metro', 1], ['rooftop', f.skills.includes('climber')]].forEach(([m, ok]) => { if (ok) getReachableNodes(f.node, m, true).forEach(n => opts.push({ n, m })); });
+    let best = null;
+    opts.forEach(o => {
+      const d = danger(o.n), p = seen[o.n] || 0;
+      const better = Object.keys(seen).filter(k => seen[k] > p && danger(k) > 0).length;
+      const caught = d ? Math.min(1, Math.max(0.1, (d + 1 - better * 0.5) / 3)) * Math.min(1, 0.15 + p * 5) : 0;
+      let s = -(goals.length ? Math.min(...goals.map(g => shortestDistance(o.n, g))) : 0) - 7 * caught + Math.random() * 0.6;
+      if (G.hunters.some(h => h.node === o.n)) s -= 4;
+      if (o.m === 'walk2' || o.m === 'rooftop') s -= witnessRisk(o.n) * 0.2;
+      if (f.skills.includes('chameleon') && o.m === 'walk1') s += 2;
+      if (!goals.length && nodeMap[o.n].d !== 'hq') s += 1;
+      if (bonusAt(o.n) && !d) s += 1.2;
+      if (!best || s > best.s) best = { ...o, s };
+    });
+    if (best) executeFugMove(best.n, best.m, false); else f.movedThisTurn = true;
+    tactic(true);
   }
-
-  // 2. Move toward goal (avoiding hunters!)
-  const hunterNodes = new Set(G.hunters.map(h => h.node));
-  let candidates = getReachableNodes(f.node, 'walk2', true).map(n => ({ n, mode: 'walk2' }));
-  if (f.skills.includes('climber')) {
-    getReachableNodes(f.node, 'rooftop', true).forEach(n => candidates.push({ n, mode: 'rooftop' }));
-  }
-  const walk1 = getReachableNodes(f.node, 'walk1', true);
-  walk1.forEach(n => candidates.push({ n, mode: 'walk1' }));
-
-  let best = candidates[0] || { n: f.node, mode: 'walk1' };
-  let bestScore = -999;
-  for (const c of candidates) {
-    let score = -shortestDistance(c.n, goalNode) * 10;
-    const minH = Math.min(...G.hunters.map(h => shortestDistance(c.n, h.node)));
-    score += Math.min(minH, 4) * 5;
-    if (hunterNodes.has(c.n)) score -= 80;
-    if (c.mode === 'walk1') score += 2;
-    score += Math.random() * 2;
-    if (score > bestScore) { bestScore = score; best = c; }
-  }
-  executeFugMove(best.n, best.mode, false);
-
-  // 3. Tactical action
-  const onMission = G.missions.find(m => !m.done && m.node === f.node);
-  const sp = SPECIALS_DEF[f.special];
-  if (allMissionsDone && myExits.some(e => e.node === f.node)) {
-    fugAttemptEscape(); return;
-  } else if (onMission) {
-    fugCompleteMission();
-  } else if (!f.specialDone && f.node === sp.node) {
-    fugTriggerSpecial();
-  } else if (myExits.length === 0 && !nodeMap[f.node].hq && !G.markers.some(m => m.node === f.node && !m.burned)) {
-    // Place real exit + bluff!
-    const bluffPool = NODES.filter(n => n.id !== f.node && !n.hq && !G.markers.some(m=>m.node===n.id && !m.burned));
-    const bluff = bluffPool[Math.floor(Math.random()*bluffPool.length)];
-    G.markers.push({ id:'ai_r_'+G.round, node: f.node, kind:'exit', revealed:false, burned:false });
-    G.markers.push({ id:'ai_b_'+G.round, node: bluff.id, kind:'bluff', revealed:false, burned:false });
-    f.tacticUsedThisTurn = true; G.didProgressThisRound = true;
-    addLog('sys', `❓ Zwei verdächtige Vorbereitungen gemeldet (${f.node} & ${bluff.id}) — was ist echt, was ist Bluff?`, 'all');
-  } else if (f.skills.includes('ghost') && f.demoReady > 0 && Math.random() < 0.3) {
-    const targetH = G.hunters[0].node;
-    f.demoReady--; f.tacticUsedThisTurn = true; G.didProgressThisRound = true;
-    G.demos.push({ node: targetH, ttl: 2 });
-    triggerDigitalAction(f.node, 'KI-Influencer');
-    addLog('sys', `📣 FAKE-KI-INFLUENCER! Spontane Menschenmenge blockiert ${targetH} für 2 Runden!`, 'all');
-  }
-
-  endFugitiveTurn();
+  if (G.phase !== 'gameover') commitFugitiveTurn();
 }
 
 function runHuntersAI() {
   if (G.phase === 'gameover') return;
-  // Handle pending lockdown automatically
+  updateBelief();
+  const B = n => G.belief[n] || 0;
+  const moveTo = (i, n, how) => { G.targetMode = { payload: { hunterIdx: i, mode: how[0], cardKey: how[1] } }; executeHunterMove(n); };
+  const search = () => {
+    const h = curHunter(); hunterArrestOrInspect();
+    if (G.phase !== 'gameover') { G.belief[h.node] = 0; G.belief = normBelief(G.belief); }
+  };
   if (G.pendingLockdown) {
-    const bridgeEdge = G.edges.find(e => e.type === 'street' && !e.blocked && !e.destroyed && (nodeMap[e.a].bridge || nodeMap[e.b].bridge));
-    if (bridgeEdge) {
-      bridgeEdge.blocked = true;
-      addLog('sys', `🚧 KETTEN-LOCKDOWN! Einsatzleiter riegelt ${bridgeEdge.a}–${bridgeEdge.b} ab!`, 'all');
-    }
+    const top = Object.keys(G.belief).sort((a, b) => B(b) - B(a))[0];
+    const e = getEdgesFrom(top).find(x => x.type === 'street' && !x.blocked && !x.destroyed);
+    if (e) { e.blocked = true; addLog('sys', `🚧 Der Einsatzleiter sperrt sofort ${e.a} bis ${e.b}.`, 'all'); }
     G.pendingLockdown = false;
   }
 
-  // Pick a target interest point (GPS > latest sighting > unrevealed marker > open mission)
-  let hotNode = G.fug.lastGpsNode ||
-    (G.sightings.length && G.sightings[G.sightings.length-1].node) ||
-    (G.markers.find(m => !m.burned)?.node) ||
-    (G.missions.find(m => !m.done)?.node) || 'Z3';
-
   for (let i = 0; i < G.hunters.length; i++) {
     if (G.phase === 'gameover') return;
-    G.activeHunterIdx = i;
-    const h = G.hunters[i];
-
-    // If HQ blackout and standing on H2, reboot!
-    if (G.hqBlackout > 0 && h.node === 'H2' && h.ap >= 2 && i === 0) {
-      hunterRebootHQ();
-      continue;
-    }
-
-    while (h.ap > 0 && G.phase !== 'gameover') {
-      // If on fugitive or on unburned marker, arrest/inspect!
-      const onMarker = G.markers.some(m => m.node === h.node && !m.burned);
-      if ((h.node === G.fug.node || onMarker) && h.cards.arrest) {
-        hunterArrestOrInspect();
-        if (G.phase === 'gameover') return;
-        continue;
-      }
-      // Use K9 or Forensiker if ready
-      if ((h.id === 'k9' || h.id === 'forensic' || h.id === 'charmer') && h.cards.skill && Math.random() < 0.6) {
-        hunterUseSkill();
-        continue;
-      }
-      // Refresh if arrest is exhausted and near target
-      if (!h.cards.arrest && !h.cards.sprint) {
-        hunterRefreshAll();
-        continue;
-      }
-      // Move toward hotNode (or HQ if blackout & hunter 0)
-      const dest = (G.hqBlackout > 0 && i === 0) ? 'H2' : hotNode;
-      const useSprint = h.cards.sprint && shortestDistance(h.node, dest) >= 2;
-      const opts = getReachableNodes(h.node, useSprint ? 'walk2' : 'walk1', false);
+    G.activeHunterIdx = i; const h = G.hunters[i]; let guard = 0;
+    if (G.hqBlackout > 1 && h.node === 'H2' && h.ap >= 2 && i === 0) { hunterRebootHQ(); continue; }
+    while (h.ap > 0 && G.phase !== 'gameover' && guard++ < 6) {
+      if (!h.cards.arrest) { hunterRefreshAll(); continue; }
+      const marks = G.markers.filter(m => !m.burned).map(m => m.node);
+      const r = arrestReach(h, false);
+      // Beim Fluchtversuch zählt nur noch: verdächtige Orte durchsuchen
+      const value = n => (G.escaping ? (marks.includes(n) ? 1 + B(n) : 0) : B(n) + (marks.includes(n) ? 0.07 : 0));
+      const best = Object.keys(r).sort((a, b) => value(b) - value(a))[0];
+      if (h.cards.skill && h.ap >= 2 && value(best) < 0.2 && ['k9', 'charmer', 'forensic'].includes(h.id)) { hunterUseSkill(); continue; }
+      if (value(best) >= 0.08) { if (best !== h.node) moveTo(i, best, r[best]); search(); continue; }
+      const goals = allMissionsDone() ? marks : G.missions.filter(m => !m.done && !m.closed).flatMap(m => m.places);
+      const hot = Object.keys(G.belief).sort((a, b) => B(b) - B(a))[i];
+      const target = goals.length && i > 0 ? goals.sort((a, b) => (shortestDistance(h.node, a) - B(a)*9) - (shortestDistance(h.node, b) - B(b)*9))[0] : hot;
+      if (!target || shortestDistance(h.node, target) <= 1) { if (h.ap === 1 && !(h.cards.sprint && h.cards.skill)) hunterRefreshAll(); else h.ap = 0; break; }
+      const opts = getReachableNodes(h.node, 'walk1', false).map(n => [n, ['walk1', null]]);
+      if (h.cards.sprint) getReachableNodes(h.node, 'walk2', false).forEach(n => opts.push([n, ['walk2', 'sprint']]));
       if (!opts.length) { h.ap = 0; break; }
-      opts.sort((a,b) => shortestDistance(a, dest) - shortestDistance(b, dest));
-      G.targetMode = { payload: { hunterIdx: i, mode: useSprint?'walk2':'walk1', cardKey: useSprint?'sprint':null } };
-      executeHunterMove(opts[0]);
+      opts.sort((a, b) => shortestDistance(a[0], target) - shortestDistance(b[0], target));
+      moveTo(i, opts[0][0], opts[0][1]);
     }
   }
-  if (G.phase !== 'gameover') endHuntersTurn();
+  if (G.phase !== 'gameover') commitHuntersTurn();
 }
 
 // ============================================================
@@ -1716,22 +1787,23 @@ function endGame(winner, reason) {
   G.targetMode = null;
   renderAll();
 
-  const title = winner === 'fugitive' ? '🏆 SIEG FÜR DEN GEJAGTEN!' : '🚨 SIEG FÜR DAS JÄGER-TEAM!';
+  const title = winner === 'fugitive' ? '🏆 Der Gejagte gewinnt!' : '🚨 Die Jäger gewinnen!';
   const body = `
     <p style="font-size:15px; margin-top:0;">${reason}</p>
     <div class="box" style="margin-top:12px;">
-      <div class="box-title">AUFDECKUNG &amp; STATISTIK</div>
+      <div class="box-title">So lief die Partie</div>
       <div>• <strong>Gespielte Runden:</strong> ${G.round}</div>
       <div>• <strong>Alarmstufe am Ende:</strong> ${G.alarm}/12 (Stufe ${getAlarmStage()})</div>
       <div>• <strong>Gejagten-Skills:</strong> ${G.fug.skills.map(s=>FUG_SKILLS_DEF[s].name).join(' + ')}</div>
-      <div>• <strong>Sondermission:</strong> ${SPECIALS_DEF[G.fug.special].name} (${G.fug.specialDone?'Ausgelöst':'Nicht genutzt'})</div>
+      <div>• <strong>Missionen:</strong> ${doneMissions()} von ${G.need}</div>
+      <div>• <strong>Bonusziele:</strong> ${G.bonusDone.map(b => SPECIALS_DEF[b].name).join(', ') || 'keins genutzt'}</div>
       <div>• <strong>Route:</strong> ${G.fug.history.map(h=>h.node).join(' → ')}</div>
     </div>
-    <p style="color:var(--muted); font-size:12.5px; margin-top:10px;">Schließe dieses Fenster, um die komplette grüne Fluchtroute &amp; alle Auswege auf der Karte anzusehen!</p>
+    <p style="color:var(--muted); font-size:12.5px; margin-top:10px;">Auf der Karte siehst Du die ganze Route und alle Auswege.</p>
   `;
   showModal(title, body, [
-    { label: 'Route auf Karte ansehen', cls: 'cyan-btn', fn: closeModal },
-    { label: 'Neue Partie (Draft)', cls: 'primary', fn: () => { closeModal(); backToSetup(); } }
+    { label: 'Route ansehen', cls: 'cyan-btn', fn: () => { closeModal(); toggleBigMap(true); } },
+    { label: 'Neue Partie', cls: 'primary', fn: () => { closeModal(); backToSetup(); } }
   ]);
 }
 
@@ -1754,26 +1826,25 @@ function renderTopbar() {
   const tb = document.getElementById('turnBadge');
   if (G.phase === 'gameover') {
     tb.className = 'pill ' + (G.winner==='fugitive'?'fug':'hun');
-    tb.textContent = `REPLAY · Runde ${G.round}`;
+    tb.textContent = `Partie beendet · Runde ${G.round}`;
   } else {
     tb.className = 'pill ' + (G.phase==='fugitive'?'fug':'hun');
-    tb.textContent = `Runde ${G.round} · ${G.phase==='fugitive'?'Gejagter':'Jäger-Team'}`;
+    tb.textContent = `Runde ${G.round} · ${G.phase==='fugitive'?'Gejagter':'Jäger'}`;
   }
-  const doneM = G.missions.filter(m=>m.done).length;
-  document.getElementById('missionBadge').textContent = `Missionen: ${doneM} / ${G.missions.length}`;
+  document.getElementById('missionBadge').textContent = `Missionen ${doneMissions()} von ${G.need}`;
 
   const st = getAlarmStage();
   const ab = document.getElementById('alarmBadge');
   ab.className = `pill alarm${st}`;
-  ab.textContent = `Alarm: ${G.alarm}/12 (Stufe ${st})`;
+  ab.textContent = `Alarm ${G.alarm} von 12`;
 
   // Status pills
   let pills = '';
-  if (G.hqBlackout > 0) pills += `<span class="tag tag-danger">HQ-OFF: ${G.hqBlackout}R</span>`;
-  if (G.scandal > 0) pills += `<span class="tag tag-warn">SKANDAL: ${G.scandal}R</span>`;
-  if (G.metroBlackout > 0) pills += `<span class="tag tag-hq">U-BAHN TOT: ${G.metroBlackout}R</span>`;
+  if (G.hqBlackout > 0) pills += `<span class="tag tag-danger">HQ aus: ${G.hqBlackout} R.</span>`;
+  if (G.scandal > 0) pills += `<span class="tag tag-warn">Skandal: ${G.scandal} R.</span>`;
+  if (G.metroBlackout > 0) pills += `<span class="tag tag-hq">Keine U-Bahn: ${G.metroBlackout} R.</span>`;
   if (G.viewAs !== 'fugitive' && G.fug.gpsTracked && G.hqBlackout === 0) {
-    pills += `<span class="tag tag-hq">📡 GPS-PEILUNG AKTIV</span>`;
+    pills += `<span class="tag tag-hq">📡 Ortung läuft</span>`;
   }
   document.getElementById('statusPills').innerHTML = pills;
 
@@ -1781,150 +1852,233 @@ function renderTopbar() {
   document.getElementById('scandalBanner').classList.toggle('show', G.scandal > 0);
   document.getElementById('blackoutBanner').classList.toggle('show', G.metroBlackout > 0);
 
+  document.getElementById('escapeBanner').classList.toggle('show', !!G.escaping && G.phase === 'hunters');
+
   // Map Prompt
   const mp = document.getElementById('mapPrompt');
   if (G.targetMode) {
     document.getElementById('mapPromptText').textContent = G.targetMode.prompt;
+    document.getElementById('btnCancelTarget').style.display = G.targetMode.type === 'blast_swing' ? 'none' : '';
     mp.classList.add('show');
   } else {
     mp.classList.remove('show');
   }
 }
 
-function renderMap() {
-  const svg = document.getElementById('cityMap');
-  let html = '';
+// ============================================================
+// KARTE ZEICHNEN (hell), ZOOM UND GROSSE ANSICHT
+// ============================================================
+const MISSION_COLORS = ['#a3206f', '#0b6470', '#8a4b08', '#3b3fa6'];
+// U-Bahn und lange Dachwege als Bogen, damit sie nicht durch fremde Punkte laufen
+const CURVES = {
+  'A4--Z3:metro': [332, 138], 'H2--Z3:metro': [600, 116], 'W2--Z3:metro': [600, 250],
+  'I2--W2:metro': [462, 482], 'A4--I2:metro': [292, 290], 'I1--I3:rooftop': [240, 340]
+};
+function edgeShape(a, b, key) {
+  const c = CURVES[key];
+  if (!c) return { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, mx: (a.x+b.x)/2, my: (a.y+b.y)/2 };
+  return { d: `M${a.x} ${a.y}Q${c[0]} ${c[1]} ${b.x} ${b.y}`, mx: .25*a.x+.5*c[0]+.25*b.x, my: .25*a.y+.5*c[1]+.25*b.y };
+}
 
-  // 1. District boxes
+// Häuser, Bäume und Wasser: rein dekorativ, immer gleich
+const DECOR = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cols = { altstadt:'#e6c987', zentrum:'#efb9a5', hq:'#c9b8e6', industrie:'#c0c8cc', wohnen:'#a9d3a0' };
+  let s = '';
+  Object.entries(cols).forEach(([k, col]) => {
+    const d = DISTRICTS[k];
+    for (let i = 0, n = 0; i < 400 && n < d.w * d.h / 2300; i++) {
+      const w = 13 + rnd()*17, h = 11 + rnd()*13, x = d.x + 10 + rnd()*(d.w - w - 20), y = d.y + 28 + rnd()*(d.h - h - 38);
+      if (NODES.some(q => Math.abs(q.x - x - w/2) < 46 && Math.abs(q.y + 8 - y - h/2) < 42)) continue;
+      n++;
+      s += (k === 'wohnen' && n % 2) ? `<circle cx="${(x+w/2).toFixed(0)}" cy="${(y+h/2).toFixed(0)}" r="${(w/2.6).toFixed(0)}" fill="#8cc283"/>`
+        : `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="2.5" fill="${col}"/>`;
+    }
+  });
+  return s;
+})();
+
+function mapSvg() {
+  const view = G ? G.viewAs : null;
+  const tm = G && G.targetMode;
+  const layers = G ? G.layers : { metro: true, rooftop: true, breach: true };
+  const edges = G ? G.edges : BASE_EDGES.map(([a,b,type]) => ({ id: edgeKey(a,b,type), a, b, type, open: type !== 'breach' }));
+  let h = '';
+
+  // 1. Grund, Fluss, Viertel
+  h += `<rect x="-600" y="-600" width="2200" height="1860" fill="#cfe0d3"/>`;
+  h += `<path d="M-600 262 C-300 250 -100 272 60 262 S330 256 500 264 S800 256 1000 266 S1400 256 1600 262 V326 C1400 334 1200 320 1000 326 S700 334 500 324 S200 334 0 324 S-400 332 -600 326Z" fill="#8fcbe6"/>`;
   Object.entries(DISTRICTS).forEach(([key, d]) => {
-    const hasHP = (G.viewAs === 'hunters' || G.viewAs === 'replay') && G.honeypots.some(hp => hp.district === key);
-    const stroke = hasHP ? '#a855f7' : d.stroke;
-    const sw = hasHP ? 2.5 : 1.5;
-    html += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="12" fill="${d.fill}" stroke="${stroke}" stroke-width="${sw}" />`;
-    html += `<text x="${d.x+12}" y="${d.y+18}" fill="#94a3b8" font-size="11.5" font-weight="800" letter-spacing="0.8">${d.name.toUpperCase()} · ${d.riskLabel}${hasHP?' · 📡 HONEYPOT':''}</text>`;
+    if (key === 'fluss') return;
+    const hp = G && (view === 'hunters' || view === 'replay') && G.honeypots.some(p => p.district === key);
+    h += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="16" fill="${d.fill}" stroke="${hp ? '#63399f' : 'none'}" stroke-width="4"/>`;
+  });
+  h += DECOR;
+
+  // 2. Wege: erst Straßen, dann alles andere darüber
+  const order = { street: 0, rooftop: 1, breach: 2, metro: 3 };
+  let badges = '';
+  [...edges].sort((x, y) => order[x.type] - order[y.type]).forEach(e => {
+    if (e.type === 'metro' && !layers.metro) return;
+    if (e.type === 'rooftop' && !layers.rooftop) return;
+    if (e.type === 'breach' && !layers.breach && !e.open) return;
+    const s = edgeShape(nodeMap[e.a], nodeMap[e.b], e.id);
+    const line = (col, w, dash) => `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+    if (tm && tm.validEdges && tm.validEdges.includes(e.id)) h += line('#f5b82a', 15);
+    if (e.type === 'street') h += e.blocked ? line('#bd2b2b', 5, '3 9') : line('#7d8f99', 9.5) + line('#ffffff', 6);
+    else if (e.type === 'metro') h += (G && G.metroBlackout > 0) ? line('#7d8f99', 4, '3 10') : line('#ffffff', 9) + line('#12609e', 5.5);
+    else if (e.type === 'rooftop') h += line('#96560a', 3, '9 7');
+    else h += e.open ? line('#7a2a00', 9) + line('#ffc58a', 5) : line('#bd2b2b', 3.6, '0.5 9');
+    if (e.destroyed) badges += `<circle cx="${s.mx}" cy="${s.my}" r="13" fill="#fff" stroke="#bd2b2b" stroke-width="2.5"/><text x="${s.mx}" y="${s.my+5}" text-anchor="middle" font-size="14">💥</text>`;
+    else if (e.blocked) badges += `<rect x="${s.mx-12}" y="${s.my-12}" width="24" height="24" rx="6" fill="#bd2b2b" stroke="#fff" stroke-width="2"/><text x="${s.mx}" y="${s.my+5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">✕</text>`;
+  });
+  h += badges;
+
+  // 3. Namen der Viertel
+  Object.entries(DISTRICTS).forEach(([key, d]) => {
+    const hp = G && (view === 'hunters' || view === 'replay') && G.honeypots.some(p => p.district === key);
+    const lx = key === 'fluss' ? 290 : d.x + 13, ly = key === 'fluss' ? 283 : d.y + 21;
+    h += `<text x="${lx}" y="${ly}" class="lb" font-size="14" font-weight="800" fill="${d.ink}">${d.name}<tspan font-weight="600" font-size="12"> · Zeugen ${d.risk} von 6${hp ? ' · 📡 Honeypot' : ''}</tspan></text>`;
   });
 
-  // 2. Edges
-  G.edges.forEach(e => {
-    if (e.type === 'metro' && !G.layers.metro) return;
-    if (e.type === 'rooftop' && !G.layers.rooftop) return;
-    if (e.type === 'breach' && !G.layers.breach && !e.open) return;
-
-    const a = nodeMap[e.a], b = nodeMap[e.b];
-    const isHighlighted = G.targetMode && G.targetMode.validEdges && G.targetMode.validEdges.includes(e.id);
-    let stroke = '#334155', sw = 3, dash = '';
-
-    if (e.type === 'metro') {
-      stroke = G.metroBlackout > 0 ? '#3f2e56' : '#0ea5e9';
-      sw = 4.5; dash = G.metroBlackout > 0 ? '6,6' : '';
-    } else if (e.type === 'rooftop') {
-      stroke = 'rgba(245,158,11,0.58)'; sw = 2.4; dash = '6,5';
-    } else if (e.type === 'breach') {
-      stroke = e.open ? '#fb923c' : 'rgba(244,63,94,0.55)';
-      sw = e.open ? 4.2 : 2.5;
-      dash = e.open ? '' : '3,6';
-    }
-    if (e.blocked || e.destroyed) { stroke = '#7f1d1d'; dash = '4,4'; sw = 3; }
-    if (isHighlighted) { stroke = '#facc15'; sw = 5.5; }
-
-    html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${sw}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round" />`;
-
-    // Barricade / Destroyed badge in middle of edge
-    const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
-    if (e.destroyed) {
-      html += `<circle cx="${mx}" cy="${my}" r="11" fill="#450a0a" stroke="#ef4444" stroke-width="2"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" fill="#fca5a5">💥</text>`;
-    } else if (e.blocked) {
-      html += `<rect x="${mx-10}" y="${my-10}" width="20" height="20" rx="5" fill="#7f1d1d" stroke="#f87171" stroke-width="1.8"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">✕</text>`;
-    } else if (e.type === 'breach' && e.open) {
-      html += `<circle cx="${mx}" cy="${my}" r="8" fill="#7c2d12" stroke="#fb923c" stroke-width="1.5"/><text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="9" fill="#fed7aa">⚡</text>`;
-    }
-  });
-
-  // 3. Replay route (when gameover)
-  if (G.viewAs === 'replay' && G.fug.history.length > 1) {
+  // 4. Fluchtroute am Ende
+  if (view === 'replay') {
     for (let i = 1; i < G.fug.history.length; i++) {
-      const p1 = nodeMap[G.fug.history[i-1].node];
-      const p2 = nodeMap[G.fug.history[i].node];
-      html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#10b981" stroke-width="4" stroke-opacity="0.85" stroke-dasharray="8,4" />`;
+      const p = nodeMap[G.fug.history[i-1].node], q = nodeMap[G.fug.history[i].node];
+      h += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#0b7450" stroke-width="7" stroke-opacity=".75" stroke-linecap="round" stroke-dasharray="2 12"/>`;
     }
   }
 
-  // 4. Nodes
+  // 5. Punkte
   NODES.forEach(n => {
-    const isSelectable = G.targetMode && G.targetMode.validNodes.includes(n.id);
-    const missionObj = G.missions.find(m => m.node === n.id);
-    const isSpecial = G.viewAs !== 'hunters' && SPECIALS_DEF[G.fug.special].node === n.id;
-    const isFugHere = (G.viewAs === 'fugitive' || G.viewAs === 'replay') && G.fug.node === n.id;
-    const huntersHere = G.hunters.filter(h => h.node === n.id);
-    const markerHere = G.markers.find(m => m.node === n.id && !m.burned);
-    const demoHere = isNodeBlockedByDemo(n.id);
-    const smokeHere = G.smoke.some(s => s.node === n.id);
-    const gpsHere = (G.viewAs === 'hunters' || G.viewAs === 'replay') && G.fug.lastGpsNode === n.id;
+    const sel = tm && tm.validNodes.includes(n.id);
+    const mi = G ? G.missions.findIndex(m => m.places.includes(n.id) && !m.closed && (!m.done || m.doneAt === n.id)) : -1;
+    const mis = mi >= 0 ? G.missions[mi] : null;
+    const bonus = Object.values(SPECIALS_DEF).find(s => s.node === n.id);
+    const bonusOpen = bonus && !(G && G.bonusDone.includes(bonus.id));
+    const fugHere = (view === 'fugitive' || view === 'replay') && G.fug.node === n.id;
+    const hs = G ? G.hunters.filter(x => x.node === n.id) : [];
+    const mk = G && G.markers.find(m => m.node === n.id && !m.burned);
+    const gps = (view === 'hunters' || view === 'replay') && G.fug.lastGpsNode === n.id;
+    const r = n.hq ? 22 : 18;
+    let fill = '#ffffff', stroke = '#17242f', sw = 2.5, ink = '#17242f';
+    if (n.metro) { stroke = '#12609e'; sw = 4.5; }
+    if (n.hq) { fill = '#63399f'; stroke = '#3d1f6b'; ink = '#fff'; }
+    if (mis) { stroke = MISSION_COLORS[mi]; sw = 5; if (mis.done) { fill = '#dcf3e8'; } }
+    if (fugHere) { fill = '#0b7450'; ink = '#fff'; }
+    if (sel) { fill = '#ffe07a'; ink = '#17242f'; }
 
-    let fill = '#131d31', stroke = '#475569', r = 17;
-    if (n.metro) { stroke = '#38bdf8'; }
-    if (n.hq) { fill = '#2e1065'; stroke = '#a855f7'; r = 20; }
-    if (missionObj) { fill = missionObj.done ? '#064e3b' : '#1e293b'; stroke = missionObj.done ? '#10b981' : '#f59e0b'; r = 19; }
-    if (isFugHere) { fill = '#065f46'; stroke = '#34d399'; r = 20; }
-    if (isSelectable) { stroke = '#facc15'; fill = 'rgba(250,204,21,0.22)'; }
+    h += `<g class="node-group ${sel ? 'node-selectable' : ''}" data-node="${n.id}" onclick="onNodeClick('${n.id}')" ${tm && !sel && !fugHere && !hs.length ? 'opacity=".55"' : ''}>`;
+    h += `<circle cx="${n.x}" cy="${n.y}" r="27" fill="transparent"/>`;
+    if (sel) h += `<circle class="node-ring" cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="#c26a00" stroke-width="4"/>`;
+    if (gps) h += `<circle cx="${n.x}" cy="${n.y}" r="${r+11}" fill="none" stroke="#63399f" stroke-width="4" stroke-dasharray="6 5"/>`;
+    h += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    h += `<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">${n.id}</text>`;
+    h += `<text x="${n.x}" y="${n.y+r+15}" class="lb" text-anchor="middle" font-size="12.5" font-weight="650" fill="#17242f">${n.label}</text>`;
 
-    html += `<g class="node-group ${isSelectable?'node-selectable':''}" onclick="onNodeClick('${n.id}')">`;
-    if (isSelectable) {
-      html += `<circle class="node-ring" cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5,3" />`;
+    if (mis) h += `<rect x="${n.x-34}" y="${n.y+1}" width="20" height="20" rx="6" fill="${MISSION_COLORS[mi]}" stroke="#fff" stroke-width="1.8"/><text x="${n.x-24}" y="${n.y+16}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${mis.done ? '✓' : mi+1}</text>`;
+    if (bonus) h += `<circle cx="${n.x-23}" cy="${n.y+10}" r="12" fill="${bonusOpen ? '#f5b82a' : '#d3dde1'}" stroke="#fff" stroke-width="1.8"/><text x="${n.x-23}" y="${n.y+14.5}" text-anchor="middle" font-size="12.5">${bonusOpen ? bonus.icon : '✓'}</text>`;
+    if (mk) {
+      const open = view === 'fugitive' || view === 'replay' || mk.revealed;
+      h += `<circle cx="${n.x+23}" cy="${n.y+10}" r="13" fill="${open ? (mk.kind === 'exit' ? '#0b7450' : '#fff') : '#17242f'}" stroke="${open && mk.kind !== 'exit' ? '#17242f' : '#fff'}" stroke-width="1.8"/><text x="${n.x+23}" y="${n.y+15}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${open ? (mk.kind === 'exit' ? '🚪' : '🃏') : '?'}</text>`;
     }
-    if (gpsHere) {
-      html += `<circle cx="${n.x}" cy="${n.y}" r="${r+10}" fill="none" stroke="#c084fc" stroke-width="2.5" />`;
-    }
-    html += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSelectable?3:2.2}" />`;
-
-    // Center label or icon
-    const inner = n.icon || n.id;
-    html += `<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-size="${n.icon?'14':'11.5'}" font-weight="800" fill="#f8fafc">${inner}</text>`;
-
-    // Sub-label under node
-    html += `<text x="${n.x}" y="${n.y+r+13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${missionObj?'#fcd34d':'#cbd5e1'}">${n.id} ${n.label}</text>`;
-
-    // Special Mission star for Fugitive
-    if (isSpecial && !G.fug.specialDone) {
-      html += `<circle cx="${n.x-16}" cy="${n.y-14}" r="9" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.5"/><text x="${n.x-16}" y="${n.y-10.5}" text-anchor="middle" font-size="10" fill="#fff">★</text>`;
-    }
-
-    // Fugitive badge
-    if (isFugHere) {
-      html += `<circle cx="${n.x+16}" cy="${n.y-15}" r="11" fill="#10b981" stroke="#022c22" stroke-width="2"/><text x="${n.x+16}" y="${n.y-11}" text-anchor="middle" font-size="11" font-weight="900" fill="#022c22">X</text>`;
-    }
-
-    // Hunter badges
-    if (huntersHere.length) {
-      huntersHere.forEach((h, idx) => {
-        const ox = n.x - 16 + idx * 17;
-        const oy = n.y - 18;
-        const isAct = G.phase === 'hunters' && G.hunters[G.activeHunterIdx].id === h.id;
-        html += `<circle cx="${ox}" cy="${oy}" r="11" fill="${isAct?'#ef4444':'#991b1b'}" stroke="${isAct?'#fef08a':'#fecaca'}" stroke-width="${isAct?2.4:1.4}"/>`;
-        html += `<text x="${ox}" y="${oy+4}" text-anchor="middle" font-size="11">${h.def.icon}</text>`;
-      });
-    }
-
-    // Exit/Bluff Marker badge
-    if (markerHere) {
-      const showTruth = (G.viewAs === 'fugitive' || G.viewAs === 'replay' || markerHere.revealed);
-      const txt = showTruth ? (markerHere.kind==='exit' ? '🚪' : '🃏') : '?';
-      const bg = showTruth ? (markerHere.kind==='exit' ? '#059669' : '#b45309') : '#d97706';
-      html += `<circle cx="${n.x+18}" cy="${n.y+12}" r="10" fill="${bg}" stroke="#fef3c7" stroke-width="1.5"/><text x="${n.x+18}" y="${n.y+16}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${txt}</text>`;
-    }
-
-    // Demo / Smoke badges
-    if (demoHere) {
-      html += `<rect x="${n.x-28}" y="${n.y+4}" width="22" height="16" rx="4" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1"/><text x="${n.x-17}" y="${n.y+15}" text-anchor="middle" font-size="10" fill="#fff">📣</text>`;
-    }
-    if (smokeHere) {
-      html += `<rect x="${n.x-28}" y="${n.y-12}" width="20" height="15" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1"/><text x="${n.x-18}" y="${n.y-1}" text-anchor="middle" font-size="10" fill="#fff">💨</text>`;
-    }
-
-    html += `</g>`;
+    if (G && isNodeBlockedByDemo(n.id)) h += `<circle cx="${n.x+34}" cy="${n.y-8}" r="11" fill="#e9e0f6" stroke="#63399f" stroke-width="1.5"/><text x="${n.x+34}" y="${n.y-4}" text-anchor="middle" font-size="12">📣</text>`;
+    if (G && G.smoke.some(s => s.node === n.id)) h += `<circle cx="${n.x-34}" cy="${n.y-10}" r="11" fill="#e9eff1" stroke="#465865" stroke-width="1.5"/><text x="${n.x-34}" y="${n.y-6}" text-anchor="middle" font-size="12">💨</text>`;
+    const figs = hs.map(x => ({ icon: x.def.icon, act: G.phase === 'hunters' && curHunter().id === x.id }));
+    if (fugHere) figs.push({ fug: true });
+    figs.forEach((f, i) => {
+      const ox = n.x + (i - (figs.length-1)/2) * 25, oy = n.y - r - 8;
+      h += `<circle cx="${ox}" cy="${oy}" r="14" fill="${f.fug ? '#0b7450' : (f.act ? '#ffe07a' : '#fff')}" stroke="${f.fug ? '#fff' : '#bd2b2b'}" stroke-width="3"/><text x="${ox}" y="${oy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${f.fug ? 'G' : f.icon}</text>`;
+    });
+    h += `</g>`;
   });
+  return h;
+}
 
-  svg.innerHTML = html;
+function renderMap() { document.getElementById('cityMap').innerHTML = mapSvg(); }
+
+// Zoom und Verschieben: zwei Finger, Mausrad oder Knöpfe
+const HOME = { x: 18, y: 18, w: 964, h: 632 };
+const views = {};
+function zoomable(id) {
+  const svg = document.getElementById(id);
+  const v = views[id] = { ...HOME }; let moved = false; const pts = new Map(); let last = null;
+  const apply = () => {
+    v.w = Math.max(260, Math.min(HOME.w, v.w)); v.h = v.w * HOME.h / HOME.w;
+    // Sichtbarer Ausschnitt: die Karte bleibt im Bild, passt sie ganz hinein, steht sie mittig
+    const b = svg.getBoundingClientRect(), s = b.width ? scale() : 1;
+    const keep = (c, half, from, size) => 2*half >= size ? from + size/2 : Math.max(from + half, Math.min(from + size - half, c));
+    v.x = keep(v.x + v.w/2, b.width*s/2 || v.w/2, HOME.x, HOME.w) - v.w/2;
+    v.y = keep(v.y + v.h/2, b.height*s/2 || v.h/2, HOME.y, HOME.h) - v.h/2;
+    svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  };
+  const scale = () => { const b = svg.getBoundingClientRect(); return Math.max(v.w / b.width, v.h / b.height); };
+  const toMap = (cx, cy) => { const b = svg.getBoundingClientRect(), s = scale(); return { x: v.x + v.w/2 + (cx - b.left - b.width/2)*s, y: v.y + v.h/2 + (cy - b.top - b.height/2)*s }; };
+  v.zoom = (f, cx, cy) => {
+    const b = svg.getBoundingClientRect(); if (cx == null) { cx = b.left + b.width/2; cy = b.top + b.height/2; }
+    const p = toMap(cx, cy), w = Math.max(260, Math.min(HOME.w, v.w / f)), k = w / v.w;
+    v.x = p.x - (p.x - v.x)*k; v.y = p.y - (p.y - v.y)*k; v.w = w; apply();
+  };
+  v.reset = () => { Object.assign(v, HOME); apply(); };
+  v.center = (n, w) => { v.w = w; v.h = w*HOME.h/HOME.w; v.x = n.x - v.w/2; v.y = n.y - v.h/2; apply(); };
+  const info = () => { const a = [...pts.values()], x = a.reduce((s,p)=>s+p.x,0)/a.length, y = a.reduce((s,p)=>s+p.y,0)/a.length; return { x, y, d: a.length > 1 ? Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y) : 0 }; };
+  svg.addEventListener('pointerdown', e => { if (!pts.size) moved = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = info(); });
+  window.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = info();
+    if (!moved && pts.size === 1 && Math.hypot(now.x-last.x, now.y-last.y) < 9) return;
+    moved = true; const s = scale();
+    if (v.w < HOME.w) { v.x -= (now.x-last.x)*s; v.y -= (now.y-last.y)*s; }
+    if (now.d && last.d) v.zoom(now.d/last.d, now.x, now.y); else apply();
+    last = now;
+  });
+  const up = e => { if (pts.delete(e.pointerId) && pts.size) last = info(); };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  svg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  svg.addEventListener('wheel', e => { e.preventDefault(); v.zoom(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); }, { passive: false });
+  window.addEventListener('resize', apply);
+  apply();
+}
+
+// Große Karte: blendet das Aktionsfeld aus und wieder ein
+function toggleBigMap(force) {
+  const gs = document.getElementById('gameScreen');
+  const on = force === undefined ? !gs.classList.contains('big-map') : force;
+  gs.classList.toggle('big-map', on);
+  document.getElementById('btnBigMap').textContent = on ? 'Aktionen zeigen' : 'Karte groß';
+  document.getElementById('btnBigMap').className = on ? 'primary' : 'cyan-btn';
+  const v = views.cityMap; v.reset();
+  if (on) {
+    // Hochkant würde die ganze Karte kaum größer, deshalb gleich näher heran
+    const b = document.getElementById('cityMap').getBoundingClientRect();
+    if (b.height > b.width) {
+      const at = G.viewAs === 'fugitive' ? G.fug.node : curHunter().node;
+      v.center(nodeMap[at], Math.max(430, HOME.h * b.width / b.height));
+    }
+  }
+}
+function openMapPreview() {
+  document.getElementById('previewMap').innerHTML = mapSvg();
+  document.getElementById('mapOverlay').classList.add('show'); views.previewMap.reset();
+}
+function closeMapPreview() { document.getElementById('mapOverlay').classList.remove('show'); }
+
+// Bereiche zum Auf und Zuklappen, der Zustand bleibt beim Neuzeichnen erhalten
+const folds = { goals: true, bonus: false, log: true };
+function fold(key, title, inner) {
+  return `<details class="box" ${folds[key] ? 'open' : ''} ontoggle="folds['${key}']=this.open"><summary>${title}</summary>${inner}</details>`;
+}
+function renderGoalsHtml() {
+  const fugView = G.viewAs !== 'hunters';
+  const rows = G.missions.map((m, i) => m.closed ? '' : `
+    <div class="goal ${m.done ? 'done' : ''}"><span class="num" style="background:${MISSION_COLORS[i]}">${m.done ? '✓' : i+1}</span>
+      <div><strong>${m.name}</strong><small>${m.done ? `erledigt bei ${placeName(m.doneAt)}` : `möglich bei ${m.places.slice(0,-1).join(', ')} oder ${m.places[m.places.length-1]}`}</small></div></div>`).join('');
+  const intro = allMissionsDone() ? (fugView ? 'Geschafft! Geh zu einem echten Ausweg und flieh.' : 'Er hat genug geschafft und will jetzt fliehen.')
+    : (fugView ? `Schaffe ${G.need} von ${G.missions.length}. Den Ort suchst Du Dir aus.` : `Er braucht ${G.need} von ${G.missions.length}. Welchen Ort er nimmt, weißt Du nicht.`);
+  const bonus = Object.values(SPECIALS_DEF).map(b => { const d = G.bonusDone.includes(b.id); return `
+    <div class="goal ${d ? 'done' : ''}"><span class="num star">${d ? '✓' : b.icon}</span><div><strong>${b.name}</strong> bei ${b.node}<small>${d ? 'schon genutzt' : b.desc}</small></div></div>`; }).join('');
+  return fold('goals', `Missionen ${doneMissions()} von ${G.need}`, `<div class="box-text" style="margin:4px 0;">${intro}</div>${rows}`)
+    + fold('bonus', 'Bonusziele (freiwillig)', bonus);
 }
 
 function renderSidePanel() {
@@ -1933,9 +2087,9 @@ function renderSidePanel() {
   if (G.phase === 'gameover') {
     sp.innerHTML = `
       <div class="box">
-        <div class="box-title">PARTIE BEENDET</div>
+        <div class="box-title">Partie beendet</div>
         <div style="font-size:16px; font-weight:800; color:${G.winner==='fugitive'?'var(--fugitive)':'var(--hunter)'}; margin-bottom:6px;">
-          ${G.winner==='fugitive'?'🏆 Gejagter entkommen!':'🚨 Gejagter gefasst!'}
+          ${G.winner==='fugitive'?'🏆 Der Gejagte ist entkommen':'🚨 Der Gejagte ist gefasst'}
         </div>
         <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${G.winReason}</div>
         <button class="primary" style="width:100%;" onclick="backToSetup()">Neue Partie starten</button>
@@ -1948,66 +2102,60 @@ function renderSidePanel() {
   if (G.phase === 'fugitive' && G.viewAs === 'fugitive') {
     const f = G.fug;
     const curN = nodeMap[f.node];
-    const missionHere = G.missions.find(m => !m.done && m.node === f.node);
-    const spDef = SPECIALS_DEF[f.special];
-    const canSpecial = !f.specialDone && f.node === spDef.node;
-    const allMissionsDone = G.missions.every(m => m.done);
-    const exitHere = G.markers.find(m => m.node === f.node && m.kind === 'exit' && !m.burned);
+    const missionHere = missionAt(f.node);
+    const spDef = bonusAt(f.node);
+    const exitHere = exitHereNow();
+    const mustMove = !f.movedThisTurn && canFugMove();
     const activeExits = G.markers.filter(m => m.kind === 'exit' && !m.burned);
 
     sp.innerHTML = `
       <div class="box" style="border-color:var(--fugitive);">
-        <div class="box-title">
-          <span style="color:var(--fugitive);">GEJAGTER · ${curN.label} (${curN.id})</span>
-          <span class="tag tag-local">Fußabdruck: ${f.footprint}</span>
-        </div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-          Skills: <strong>${f.skills.map(s=>FUG_SKILLS_DEF[s].name).join(' + ')}</strong>
-          ${f.skills.includes('chameleon') ? `<br>Tarnung: <strong style="color:${f.stealthActive?'#34d399':'#f87171'}">${f.stealthActive?'AKTIV (In Plain Sight)':'AUFGEFLOGEN'}</strong>` : ''}
-        </div>
-        <div style="font-size:12px; color:var(--muted);">
-          <strong>Hauptmissionen:</strong> ${G.missions.map(m => `${m.done?'✅':'⬜'} ${m.node} (${m.name.split(' ')[0]})`).join(' · ')}<br>
-          <strong>Sondermission:</strong> ${f.specialDone?'✅ Erledigt':`${spDef.icon} ${spDef.name} bei ${spDef.node}`}<br>
-          <strong>Sichere Auswege:</strong> ${activeExits.length ? activeExits.map(e=>e.node).join(', ') : 'Noch keiner vorbereitet!'}
+        <div class="box-title"><span>Du bist bei ${placeName(f.node)}</span><span class="tag tag-local">Datenspur ${f.footprint}</span></div>
+        <div class="box-text">
+          Skills: <strong>${f.skills.map(s=>FUG_SKILLS_DEF[s].name).join(' und ')}</strong><br>
+          ${f.skills.includes('chameleon') ? `Tarnung: <strong style="color:${f.stealthActive?'var(--fugitive)':'var(--hunter)'}">${f.stealthActive?'aktiv':'aufgeflogen'}</strong><br>` : ''}
+          Echte Auswege: <strong>${activeExits.length ? activeExits.map(e=>e.node).join(', ') : 'noch keiner'}</strong>
         </div>
       </div>
 
       <div class="box">
-        <div class="box-title"><span>1. BEWEGUNG</span><span>${f.movedThisTurn?'✅ Erledigt':'1× pro Zug'}</span></div>
+        <div class="box-title"><span>1. Bewegen</span><span>${f.movedThisTurn?'erledigt':'Pflicht'}</span></div>
         <div class="btn-grid">
           <button ${f.movedThisTurn?'disabled':''} onclick="startFugMove('walk1')">🦶 Schleichen (1)</button>
           <button ${f.movedThisTurn?'disabled':''} onclick="startFugMove('walk2')">🏃 Eilen (2)</button>
           <button ${(f.movedThisTurn || !curN.metro || G.metroBlackout>0 || getAlarmStage()>=4)?'disabled':''} onclick="startFugMove('metro')">🚇 U-Bahn</button>
-          ${f.skills.includes('climber') ? `<button ${f.movedThisTurn?'disabled':''} class="amber-btn" onclick="startFugMove('rooftop')">🧗 Dachroute</button>` : `<button disabled>🧗 (Kein Kletterer)</button>`}
+          ${f.skills.includes('climber') ? `<button ${f.movedThisTurn?'disabled':''} class="amber-btn" onclick="startFugMove('rooftop')">🧗 Dächer</button>` : ''}
         </div>
+        <div class="box-text" style="margin-top:7px;">Wer eilt oder klettert, kann von Zeugen gesehen werden. Schleichen ist sicher.</div>
       </div>
 
       <div class="box">
-        <div class="box-title"><span>2. TAKTIKAKTION</span><span>${f.tacticUsedThisTurn?'✅ Erledigt':'1× pro Zug'}</span></div>
+        <div class="box-title"><span>2. Taktik</span><span>${f.tacticUsedThisTurn?'erledigt':'vor oder nach dem Bewegen'}</span></div>
         <div class="btn-stack">
-          ${(allMissionsDone && exitHere) ? `<button class="primary" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugAttemptEscape()">🚪 JETZT FLIEHEN &amp; GEWINNEN!</button>` : ''}
-          ${missionHere ? `<button class="amber-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugCompleteMission()">🎯 Hauptmission abschließen (${missionHere.node})</button>` : ''}
-          ${canSpecial ? `<button class="purple-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugTriggerSpecial()">${spDef.icon} Sondermission: ${spDef.name}</button>` : ''}
-          <button ${f.tacticUsedThisTurn?'disabled':''} onclick="startPrepExitWithBluff()">🚪 Ausweg + Bluff legen (${activeExits.length}/2)</button>
+          ${(allMissionsDone() && exitHere) ? `<button class="primary" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugAttemptEscape()">🚪 Hier fliehen</button>` : ''}
+          ${missionHere ? `<button class="amber-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugCompleteMission()">🎯 ${missionHere.name}</button>` : ''}
+          ${spDef ? `<button class="purple-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugTriggerSpecial()">${spDef.icon} Bonus: ${spDef.name}</button>` : ''}
+          <button ${f.tacticUsedThisTurn?'disabled':''} onclick="startPrepExitWithBluff()">🚪 Ausweg und Köder legen (${activeExits.length} von 2)</button>
           ${f.skills.includes('ghost') ? `
             <div class="btn-grid">
-              <button ${(f.tacticUsedThisTurn||f.demoReady<=0)?'disabled':''} onclick="startFugDemoBluff()">📣 KI-Demo (${f.demoReady})</button>
-              <button ${f.tacticUsedThisTurn?'disabled':''} onclick="fugBurnerReset()">🔥 Burner-Reset</button>
+              <button ${(f.tacticUsedThisTurn||f.demoReady<=0)?'disabled':''} onclick="startFugDemoBluff()">📣 Menge (${f.demoReady})</button>
+              <button ${f.tacticUsedThisTurn?'disabled':''} onclick="fugBurnerReset()">🔥 Handy weg</button>
             </div>` : ''}
           ${f.skills.includes('demo') ? `
             <div class="btn-grid">
               <button ${(f.tacticUsedThisTurn||f.charges<=0)?'disabled':''} class="hunter-btn" onclick="startFugBreach()">💥 Sprengen (${f.charges})</button>
               <button ${(f.tacticUsedThisTurn||f.charges<=0)?'disabled':''} onclick="fugSmokeBomb()">💨 Rauch (${f.charges})</button>
             </div>` : ''}
-          ${f.skills.includes('mafia') ? `<button ${(f.tacticUsedThisTurn||f.bribes<=0)?'disabled':''} onclick="startFugBribe()">🕶️ Schmiergeld: Barrikade öffnen (${f.bribes})</button>` : ''}
-          <button class="ghost-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugSkipTacticForStep()">🦶 Taktik überspringen → +1 Schleichschritt</button>
+          ${f.skills.includes('mafia') ? `<button ${(f.tacticUsedThisTurn||f.bribes<=0)?'disabled':''} onclick="startFugBribe()">🕶️ Barrikade öffnen (${f.bribes})</button>` : ''}
+          <button class="ghost-btn" ${f.tacticUsedThisTurn?'disabled':''} onclick="fugSkipTacticForStep()">🦶 Stattdessen 1 Schritt extra</button>
         </div>
       </div>
 
-      <button class="primary" style="width:100%; padding:13px;" ${!f.movedThisTurn?'disabled':''} onclick="endFugitiveTurn()">
-        Zug beenden &amp; an Jäger übergeben →
+      <button class="primary" style="width:100%; padding:13px; flex-shrink:0;" ${mustMove?'disabled':''} onclick="endFugitiveTurn()">
+        Runde beenden
       </button>
 
+      ${renderGoalsHtml()}
       ${renderLogHtml()}
     `;
   } else {
@@ -2018,7 +2166,7 @@ function renderSidePanel() {
 
     const tabsHtml = G.hunters.map((x, idx) => `
       <button class="htab ${idx===G.activeHunterIdx?'active':''}" onclick="selectHunter(${idx})">
-        <span>${x.def.icon} ${x.def.name.split(' ')[0]}</span>
+        <span>${x.def.icon} ${x.def.name.replace('Cyber-Ermittler','Cyber')}</span>
         <span class="ap-dots">${x.node} · ${x.ap} AP</span>
       </button>
     `).join('');
@@ -2031,30 +2179,29 @@ function renderSidePanel() {
       if (exhausted && canFreeRefresh) {
         return `<button class="action-card exhausted" onclick="hunterFreeRefreshCard('${key}')">
           <span class="c-name">${icon} ${title}</span>
-          <span class="c-sub" style="color:#6ee7b7;">Tippen: Gratis aktivieren!</span>
+          <span class="c-sub" style="color:var(--fugitive); font-weight:700;">gratis erneuern</span>
         </button>`;
       }
       return `<button class="action-card ${exhausted?'exhausted':''} ${locked?'locked':''}" ${(exhausted||locked||extraDisabled||h.ap<1)?'disabled':''} onclick="${clickFn}">
         <span class="c-name">${icon} ${title}</span>
-        <span class="c-sub">${locked?'OFFLINE':(exhausted?'Erschöpft':sub)}</span>
+        <span class="c-sub">${locked?'fällt aus':(exhausted?'verbraucht':sub)}</span>
       </button>`;
     };
 
     sp.innerHTML = `
       ${G.pendingLockdown ? `
-        <button class="hunter-btn" style="width:100%; animation:pulse 1.2s infinite;" onclick="startCommanderLockdown()">
-          🚧 SOFORT-KONTER: Ketten-Lockdown (0 AP) setzen!
+        <button class="hunter-btn" style="width:100%; flex-shrink:0;" onclick="startCommanderLockdown()">
+          🚧 Kostenlose Straßensperre setzen
         </button>` : ''}
 
       <div class="box" style="border-color:var(--hunter);">
         <div class="box-title">
-          <span style="color:#fca5a5;">JÄGER-TEAM WÄHLEN</span>
-          <span>Rest-AP Team: ${totalAP}</span>
+          <span>Jäger wählen</span>
+          <span>zusammen noch ${totalAP} AP</span>
         </div>
         <div class="hunter-tabs">${tabsHtml}</div>
-        <div style="font-size:12px; color:var(--muted);">
-          <strong>${h.def.icon} ${h.def.name}</strong> auf <strong>${nodeMap[h.node].label} (${h.node})</strong> ·
-          <span class="tag ${h.def.type==='hq'?'tag-hq':'tag-local'}">${h.def.type==='hq'?'HQ':'Lokal'}</span>
+        <div class="box-text">
+          <strong>${h.def.icon} ${h.def.name}</strong> auf <strong>${placeName(h.node)}</strong>
           ${h.id==='commander' ? ` · Barrikaden: <strong>${h.barricadesLeft}</strong>` : ''}
           <div style="margin-top:4px;">${h.def.desc}</div>
         </div>
@@ -2062,32 +2209,34 @@ function renderSidePanel() {
 
       <div class="box">
         <div class="box-title">
-          <span>AKTIONEN (${h.ap} AP übrig)</span>
-          <span>Offener Karten-Zyklus</span>
+          <span>Aktionen</span>
+          <span>${h.ap} AP übrig</span>
         </div>
         <div class="btn-grid" style="margin-bottom:8px;">
-          <button ${h.ap<1?'disabled':''} onclick="hunterStartMove('walk1', null)">🦶 Basis-Schritt (1 AP)</button>
-          <button ${h.ap<1?'disabled':''} class="cyan-btn" onclick="hunterRefreshAll()">🔄 Neuformieren (1 AP)</button>
+          <button ${h.ap<1?'disabled':''} onclick="hunterStartMove('walk1', null)">🦶 1 Schritt</button>
+          <button ${h.ap<1?'disabled':''} class="cyan-btn" onclick="hunterRefreshAll()">🔄 Karten erneuern</button>
         </div>
         <div class="card-grid">
-          ${cardBtn('sprint', '🏃', 'Eilmarsch', 'Bis 2 Felder (1 AP)', "hunterStartMove('walk2','sprint')")}
-          ${cardBtn('metro', '🚇', 'Schnellnetz', 'U-Bahn (1 AP)', "hunterStartMove('metro','metro')", !nodeMap[h.node].metro)}
-          ${cardBtn('skill', h.def.icon, h.def.skillLabel, 'Rollen-Skill (1 AP)', 'hunterUseSkill()')}
-          ${cardBtn('arrest', '🚨', 'Zugriff / Prüfen', 'Fangen od. Marker (1 AP)', 'hunterArrestOrInspect()')}
+          ${cardBtn('sprint', '🏃', 'Eilmarsch', 'bis 2 Felder', "hunterStartMove('walk2','sprint')")}
+          ${cardBtn('metro', '🚇', 'U-Bahn', '1 Station', "hunterStartMove('metro','metro')", !nodeMap[h.node].metro)}
+          ${cardBtn('skill', h.def.icon, h.def.skillLabel, 'Skill', 'hunterUseSkill()')}
+          ${cardBtn('arrest', '🚨', 'Durchsuchen', 'festnehmen, prüfen', 'hunterArrestOrInspect()')}
         </div>
         ${(G.hqBlackout > 0 && h.node === 'H2') ? `
           <button class="purple-btn" style="width:100%; margin-top:8px;" ${h.ap<2?'disabled':''} onclick="hunterRebootHQ()">
-            🛡️ Manueller HQ-Reboot (kostet volle 2 AP)
+            🛡️ HQ neu starten (2 AP)
           </button>` : ''}
         ${(h.id === 'cyber' && G.scandal > 0 && G.hqBlackout === 0) ? `
           <button class="amber-btn" style="width:100%; margin-top:8px;" ${(h.ap<1||!h.cards.skill)?'disabled':''} onclick="cyberDebunkScandal()">
-            📡 Deepfake-Skandal entlarven (1 AP + Skill)
+            📡 Skandal beenden (1 AP)
           </button>` : ''}
       </div>
 
-      <button class="hunter-btn" style="width:100%; padding:13px;" onclick="endHuntersTurn()">
-        Jäger-Runde beenden (${totalAP>0?`noch ${totalAP} AP frei`:'alle fertig'}) →
+      <button class="hunter-btn" style="width:100%; padding:13px; flex-shrink:0;" onclick="endHuntersTurn()">
+        Runde beenden
       </button>
+
+      ${renderGoalsHtml()}
 
       ${renderLogHtml()}
     `;
@@ -2095,15 +2244,9 @@ function renderSidePanel() {
 }
 
 function renderLogHtml() {
-  const visible = G.logs.filter(l => l.vis === 'all' || l.vis === G.viewAs || G.viewAs === 'replay');
-  return `
-    <div class="box">
-      <div class="box-title"><span>EINSATZ-PROTOKOLL</span><span>${G.viewAs==='fugitive'?'Geheim-Ansicht':'Jäger-Ansicht'}</span></div>
-      <div class="log-box">
-        ${visible.map(l => `<div class="log-item ${l.kind}"><strong>R${l.round}:</strong> ${l.text}</div>`).join('')}
-      </div>
-    </div>
-  `;
+  const mine = G.viewAs === 'fugitive' ? 'fug' : 'hun';
+  const visible = G.logs.filter(l => l.vis === 'all' || l.vis === mine || G.viewAs === 'replay');
+  return fold('log', 'Protokoll', `<div class="log-box">${visible.map(l => `<div class="log-item ${l.kind}"><strong>R${l.round}:</strong> ${l.text}</div>`).join('')}</div>`);
 }
 
 // ============================================================
@@ -2119,17 +2262,17 @@ function showHandoff(nextRole, cb) {
   const btn = document.getElementById('handoffBtn');
 
   if (nextRole === 'fugitive') {
-    tag.className = 'tag tag-local'; tag.textContent = `RUNDE ${G.round} · GEHEIMER ZUG`;
-    title.textContent = 'iPad an den GEJAGTEN übergeben';
-    sub.textContent = 'Das Jäger-Team schaut bitte weg. Auf dem nächsten Bildschirm sind geheime Position, Skills und echte Auswege sichtbar.';
-    btn.className = 'primary'; btn.textContent = 'Ich bin der Gejagte — Zug starten';
+    tag.className = 'tag tag-local'; tag.textContent = `Runde ${G.round}, geheimer Zug`;
+    title.textContent = 'Gib das Gerät dem Gejagten';
+    sub.textContent = 'Die Jäger schauen bitte weg. Gleich sind Standort, Skills und echte Auswege zu sehen.';
+    btn.className = 'primary'; btn.textContent = 'Ich bin der Gejagte';
   } else {
-    tag.className = 'tag tag-danger'; tag.textContent = `RUNDE ${G.round} · JAGD-PHASE`;
-    title.textContent = 'iPad an das JÄGER-TEAM übergeben';
+    tag.className = 'tag tag-danger'; tag.textContent = `Runde ${G.round}, Jäger`;
+    title.textContent = 'Gib das Gerät den Jägern';
     sub.textContent = G.hqBlackout > 0
-      ? '⚠️ ACHTUNG: HQ-BLACKOUT AKTIV! Ab sofort herrscht Redeverbot am Tisch — nur benachbarte Figuren dürfen flüstern!'
-      : 'Der Gejagte hat gezogen. Die Karte blendet alle geheimen Positionen und echten Auswege aus.';
-    btn.className = 'hunter-btn'; btn.textContent = 'Wir sind die Jäger — Ansicht freigeben';
+      ? 'Das HQ ist gehackt: Redeverbot am Tisch, nur benachbarte Figuren dürfen flüstern.'
+      : (G.escaping ? 'Der Gejagte versucht zu fliehen! Ihr habt genau diese Runde, um ihn zu stoppen.' : 'Der Gejagte hat gezogen. Alles Geheime ist jetzt ausgeblendet.');
+    btn.className = 'hunter-btn'; btn.textContent = 'Ich spiele die Jäger';
   }
   ov.classList.add('show');
 }
@@ -2157,31 +2300,33 @@ function showModal(title, htmlBody, buttons) {
 function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
 
 function openRulesModal() {
-  showModal('SHADOW GRID — Kurz-Regeln', `
-    <p><strong>Ziel des Gejagten:</strong> Alle <strong>Hauptmissionen</strong> (🏛️ Z1, 📦 I4, optional 🚢 P2) physisch abschließen und über einen <strong>unentdeckten echten Ausweg</strong> fliehen.</p>
-    <p><strong>Schatten-Ablage (Auswege):</strong> Beim Vorbereiten legst du deinen echten Ausweg auf deinem Feld ab <em>und</em> sofort einen Bluff-Marker auf einem anderen Knoten. Jäger sehen nur zwei identische <code>?</code>-Marker!</p>
-    <p><strong>Karten-Zyklus (Jäger):</strong> Jeder Jäger hat 2 AP und 4 offene Karten (Eilmarsch, U-Bahn, Skill, Zugriff). Genutzte Karten sind erschöpft — <strong>Neuformieren (1 AP)</strong> aktiviert sofort alle 4 wieder!</p>
-    <p><strong>HQ-Blackout &amp; Skandal:</strong> Der <em>HQ-Hack (H3)</em> schaltet alle HQ-Skills für 3 Runden ab (Reboot in H2 kostet 2 AP) und verhängt Redeverbot am Tisch. Lokale Jäger (K9, Charmeur, Forensiker) arbeiten trotzdem voll weiter!</p>
-    <p><strong>Alarmstufen (0–12 statt Zeitlimit):</strong><br>
-      • <strong>Stufe 1 (0–3):</strong> Normal.<br>
-      • <strong>Stufe 2 (4–7):</strong> Zeugen-Risiko +1 · Einsatzleiter +1 Barrikade.<br>
-      • <strong>Stufe 3 (8–11):</strong> Jeder Jäger darf 1× pro Zug kostenlos 1 Karte reaktivieren.<br>
-      • <strong>Stufe 4 (12):</strong> Alle Jäger haben <strong>3 AP</strong> · U-Bahn für Gejagten gesperrt.
-    </p>
+  showModal('So wird gespielt', `
+    <p><strong>Der Gejagte</strong> zieht verdeckt. Er schafft 2 von 3 Missionen (oder 3 von 4) und flieht dann über einen echten Ausweg. <strong>Die Jäger</strong> gewinnen, wenn sie sein Feld durchsuchen.</p>
+    <p><strong>Missionen:</strong> Das Spiel lost sie jedes Mal neu aus. Jede hat 3 mögliche Orte, die alle kennen. Der Gejagte nimmt einen davon. Ist die Mission erledigt, erfahren die Jäger, wo.</p>
+    <p><strong>Bonusziele:</strong> HQ hacken (H3), Skandal (Z2) und Strom abschalten (I1) sind freiwillig. Jedes geht einmal, hilft 3 Runden lang und kostet +1 Alarm.</p>
+    <p><strong>Ausweg und Köder:</strong> Der Gejagte legt den echten Ausweg auf sein eigenes Feld und einen Köder auf ein anderes. Die Jäger sehen zwei gleiche Fragezeichen.</p>
+    <p><strong>Flucht:</strong> Startet der Gejagte die Flucht, haben die Jäger noch eine Runde. Finden sie ihn oder zerstören sie den Ausweg, geht es weiter.</p>
+    <p><strong>Zug des Gejagten:</strong> einmal bewegen und eine Taktik, in beliebiger Reihenfolge. Wer eilt oder klettert, kann von Zeugen gesehen werden. Das Risiko steht am Viertel.</p>
+    <p><strong>Zug der Jäger:</strong> Jeder hat 2 AP und 4 Karten. Eine benutzte Karte ist verbraucht. „Karten erneuern“ kostet 1 AP und bringt alle zurück.</p>
+    <p style="margin-bottom:0;"><strong>Alarm:</strong><br>
+      ab 4: Zeugen sehen mehr, der Einsatzleiter bekommt eine Barrikade dazu<br>
+      ab 8: jeder Jäger erneuert pro Runde eine Karte gratis<br>
+      bei 12: Jäger haben 3 AP, der Gejagte darf nicht mehr U-Bahn fahren<br>
+      Passiert 2 Runden lang nichts, steigt der Alarm um 1.</p>
   `, [{ label: 'Verstanden', cls: 'primary', fn: closeModal }]);
 }
 
 function openAlarmInfo() { openRulesModal(); }
 
 function confirmRestart() {
-  showModal('Zurück ins Hauptmenü?', '<p>Die laufende Partie wird beendet und du kehrst zum Draft-Bildschirm zurück.</p>', [
+  showModal('Partie abbrechen?', '<p>Die laufende Partie ist dann weg.</p>', [
     { label: 'Weiter spielen', cls: 'ghost-btn', fn: closeModal },
-    { label: 'Ins Menü', cls: 'hunter-btn', fn: () => { closeModal(); backToSetup(); } }
+    { label: 'Partie abbrechen', cls: 'hunter-btn', fn: () => { closeModal(); backToSetup(); } }
   ]);
 }
 
 function backToSetup() {
-  G = null;
+  G = null; toggleBigMap(false);
   setup.fugDraftUnlocked = (setup.mode !== '2p');
   document.getElementById('gameScreen').classList.remove('active');
   document.getElementById('setupScreen').classList.add('active');
@@ -2194,6 +2339,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 // Boot
+zoomable('cityMap');
+zoomable('previewMap');
 initSetup();
 </script>
 </body>

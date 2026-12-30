@@ -5,7 +5,7 @@ Komplett eigenständige, offline-fähige Web-App (ohne externe CDNs) für das ps
 ## Enthaltene Dateien
 - `index.html` — Vollständiges Spiel (HTML + CSS + JS in einer Datei)
 - `manifest.json` & `icon.svg` — iPad Home-Bildschirm / Vollbild-App-Konfiguration
-- `sw.js` — Service Worker für 100 % Offline-Betrieb nach dem ersten Laden
+- `sw.js` — Service Worker: lädt mit Internet immer die neueste Version, ohne Internet die gespeicherte. Bei jeder neuen Version die Nummer in `CACHE` erhöhen
 - `.nojekyll` — Deaktiviert Jekyll auf GitHub Pages für schnelles, direktes Ausliefern
 
 ---

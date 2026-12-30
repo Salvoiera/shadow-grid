@@ -1,18 +1,15 @@
 {
-  "name": "SHADOW GRID — Taktisches Brettspiel",
+  "name": "SHADOW GRID",
   "short_name": "SHADOW GRID",
-  "description": "Psychologisches Hidden-Movement-Brettspiel für 1–2 Spieler (iPad Pass & Play).",
+  "description": "Einer flieht verdeckt durch die Stadt, drei Jäger suchen ihn. Brettspiel für 1 bis 2 Spieler.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0a0e17",
-  "theme_color": "#0a0e17",
+  "background_color": "#e4edef",
+  "theme_color": "#e4edef",
   "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
